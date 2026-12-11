@@ -1,97 +1,205 @@
-BINGO LIVE — Free Multiplayer Bingo Web App
-===========================================
+EVENT LIVE V13 — RAFFLE, CHRISTMAS GIFT EXCHANGE + BINGO
+=======================================================
 
-WHAT IS INCLUDED
-- index.html            : Full responsive app: Host and Player, no npm.
-- qr-local.js           : Included offline QR generator (no CDN needed).
-- LICENSE-qr.txt        : Open-source QR generator license notices.
-- firebase-config.js    : Fill in this file once to enable Firebase Live.
-- database.rules.json   : Firebase Realtime Database Security Rules.
-- README-SETUP.txt      : These instructions.
+START HERE
+1. Extract the entire ZIP into a new folder.
+2. Keep the HTML, CSS, JavaScript and audio folder together.
+3. Open index.html. Choose Raffle, Play Bingo or Monito / Monita.
+4. Raffle: open Setup, paste names or generate numbers, and set winner targets.
+5. Gift exchange: open Setup and paste one distinct participant name per line.
 
-FIRST: TRY THE FREE DEMO
-1. Unzip this folder.
-2. Double-click index.html on your computer.
-3. Choose "Local demo", then click "Create Bingo Room".
-4. Click "+ 12 demo guests" to simulate cards and players.
-5. Press "Start Game" > "Draw Next" and try stage changes.
-6. Reset Draws and verify all guest cards remain assigned.
+No npm installation or build step is required. For a hosted copy, upload the
+whole extracted folder, including all scripts, stylesheets and audio files.
+The Monito page can also be opened directly with monito.html.
 
-NOTE: Multi-tab demonstration uses localStorage and may be browser-dependent
-with file:// pages. Single-tab host demo is the easiest test. QR scanning
-across phones DOES NOT work from a file:// path, because other phones cannot
-access files stored on your computer.
+To move an existing event, export Save session in the old version and load that
+JSON file in the corresponding V13 page. Older raffle setup/session files and
+V12 gift-exchange files remain supported. Browser autosave may differ between
+folders, browsers and website origins; exported files are portable.
 
-TO ENABLE REAL MULTI-DEVICE PLAY (FIREBASE SPARK / FREE)
-1. Sign in to https://console.firebase.google.com/ and create a project.
-2. Add a Web app inside Project Settings. Copy the Web App SDK config.
-3. In Firebase Console > Build > Authentication > Sign-in method:
-   enable Anonymous authentication. This does not ask players for passwords.
-4. In Firebase Console > Build > Realtime Database:
-   create a database on the Spark plan; copy its exact databaseURL.
-5. Open firebase-config.js in Notepad. Fill in apiKey, authDomain,
-   databaseURL, projectId, and appId. Keep the JS syntax exactly as shown.
-6. In Realtime Database > Rules: paste database.rules.json and Publish.
-   Never publish open public-read/public-write rules.
-7. Publish the whole extracted folder (index.html and firebase-config.js)
-   on HTTPS static hosting, e.g. Cloudflare Pages direct-upload.
-8. Open the HTTPS app. Select "Firebase Live" > "Create Bingo Room".
-9. Share the host QR code / join link with guests. They enter a name.
-10. Players receive host-assigned random cards (locked after assignment).
+NEW IN V13: CHRISTMAS MONITO / MONITA
+The home page now has a direct Monito / Monita card. The gift page uses English
+labels, instructions and dialogs:
+- LEFT: GIVER — the person giving the gift.
+- RIGHT: RECIPIENT — the person receiving it.
 
-IMPORTANT HOST/PLAYER SETUP
-- Use ONE host browser tab for a room. Keep it online to assign cards and
-  validate/announce winners. If host disconnects, players can still view
-  their last public state but new draws/winners pause until host reconnects.
-- Players use Firebase Auth + REST polling every 2.8 sec, so 100 guests
-  do not each hold a persistent Realtime Database WebSocket connection.
-- This design targets 100 free guests plus one host but has not been
-  load-tested at 100 real devices. Free monthly bandwidth still applies.
-- The app needs internet for Firebase and its CDN browser SDKs.
-- A free Firebase project is subject to Spark limits: 100 simultaneous
-  persistent RTDB connections, 1 GB storage and 10 GB/month downloads.
-- Firebase web apiKey is public client configuration, NOT an admin secret.
-- NEVER put Firebase Admin service-account keys in this folder.
-- No npm, no Node.js, no build script needed to run or deploy it.
+The page has forest-green, cranberry, cream and gold themes, serif headings,
+edge garlands and warm lights. Gifts shake, open and sparkle as names appear.
+A gentle snowfall effect can be switched off with Snow. The snow pauses while
+the page is hidden, and reduced-motion preferences use a still decoration.
+Light/dark themes and fullscreen remain available.
 
-GAME BEHAVIOR
-- 75-ball classic 5x5 Bingo: B=1-15, I=16-30, N=31-45,
-  G=46-60, O=61-75. Center square is FREE.
-- Original cards remain unchanged after: Continue, Change Stage, End
-  Event, Reopen, Reset Draws, or page refresh (same anonymous identity).
-- Reset Draws clears called balls, progress MARKS and prize awards only.
-  It also returns to the first prize stage. Cards stay unchanged.
-- Continuous stage changes DO NOT clear called numbers or current marks.
-- All existing drawn numbers count toward the next stage's pattern.
-- Winner eligibility is per stage: Everyone / Never won before /
-  Previous winners only. Host can configure confirmation & winner limit.
-- Winner limits are "first 1 + ties", "first 3 + ties", or unlimited;
-  those validated at the same draw are awarded together.
-- Marking modes: AUTO marks called numbers and announces qualified
-  winners; HYBRID lets guests tap while host automatically verifies;
-  MANUAL requires tapped called numbers and a BINGO submission.
-- Host-assigned random cards are unique within one room.
-- New player joins close when the host starts; existing players can
-  reconnect with the same browser's anonymous Firebase identity.
+Setup accepts pasted names, one per line, or a saved TXT file. Use at least two
+different names. People with the same first name need surnames or other distinct
+labels. Names are trimmed and compared without letter-case differences. User
+names, event titles and subtitles are not translated.
 
-IMPORTANT SECURITY / HONEST LIMITS
-- Host-only room changes and card assignment are enforced by Firebase
-  Realtime Database Rules. Players can write only their own signup and
-  own manual Bingo claims. Cards, draws, prize stages, winners are
-  assigned or changed by the host.
-- Since this is a frontend-only project, a determined attacker could
-  still abuse anonymous signups or replay public requests. Do not use
-  for cash gambling, high-value prizes, or security-critical contests.
-- Room names are public to authenticated anonymous users with the room
-  code. Avoid entering private personal information.
-- Realtime Database REST polling is near-live (up to ~3 seconds delay),
-  not instant simultaneous socket delivery to each phone.
-- Automatic wins depend on the host browser being connected.
-- All round data is stored until you manually remove it from Firebase.
-  Firebase's free storage quota therefore needs occasional cleanup.
+Pairing modes:
+1. Separate: click DRAW GIVER, then DRAW RECIPIENT. Review the pair and click
+   Next pair before drawing the next two roles.
+2. Continuous: draw the first giver and recipient. Next pair carries that
+   recipient to the LEFT as the next giver. Then draw only the next recipient.
+   For example: Ana -> Ben -> Cara -> Dan -> Ana.
 
-LICENSE
-- BINGO LIVE application is provided as a standalone demo prototype.
-- QR generation is bundled locally in qr-local.js, adapted from an
-  open-source QR implementation. MIT / Apache 2.0 notices are preserved
-  in qr-local.js and LICENSE-qr.txt.
+Everyone gives once and receives once. Nobody draws themselves. Continuous
+mode reserves the first giver as the final recipient so the chain includes
+every participant. Separate mode avoids leaving the last participant assigned
+to themselves. The last eligible recipient still opens on the host's click.
+
+Each draw is saved before its animation so refreshing never rerolls a committed
+selection. Completed pairs remain in paged history. Undo reopens the most recent
+recipient selection with its giver retained. Changes to the roster or pairing
+mode after selections use a centered app-styled confirmation before restarting.
+
+CHRISTMAS SOUND
+This page has a new, original Christmas-style instrumental score:
+- Celesta melody, bells, warm string-style chords and plucked bass.
+- Continuous background music.
+- A draw buildup with a rising flourish.
+- A gift-name reveal cue and a separate final-exchange fanfare.
+
+Effects and music have separate volume sliders and enable switches. Use Preview
+music, Preview draw or Preview reveal to hear them. Slider changes adjust the
+current sound immediately instead of restarting it. Stop previews ends the
+settings preview; the main-page Stop sound button stops all music and effects.
+
+Music starts on a Draw click or an explicit preview. It can continue between
+pairs and becomes quieter during the draw/reveal. Closing settings cancels
+preview playback. Loading a file or opening the page does not autoplay music.
+All five new WAV files are bundled for offline use. There is no static/noise
+layer or downloaded carol recording. See audio/CHRISTMAS-SOURCES.txt.
+
+GIFT FILES
+Save / load contains:
+- Save setup: event, roster and rules for a new exchange.
+- Save session: setup, completed pairs and a pending giver.
+- Save / load names: plain text, one name per line.
+- Export pairs: CSV with all revealed givers and recipients.
+
+Gift files load in Monito / Monita. Raffle files load in Raffle. New clears the
+current exchange after confirmation; exported files stay available.
+
+NEW IN V13: ONE DUCK RACE FOR THE ENTIRE ROUND
+All ducks start stationary, with their beaks aligned at the left start line.
+Only after the race begins do they spread across the shared river, weave and
+overtake. There are no lanes. Paddling, body movement, ripples and wakes animate
+together. Entry labels remain attached to the same duck.
+
+Winners per round is now the FIRST N finishers in one continuous race.
+Example: 6 per round, 18 overall = three races, with six winners in each.
+The button says START RACE · FIRST 6 WIN. Click once and let that race finish.
+No extra draw click is needed for the second through sixth finisher.
+
+The ordered winners are selected once from the entire eligible pool before
+animation. The same selected entries cross in that exact order; redraw/resize
+does not reroll the result. No participant repeats within one race. When repeat
+winners are enabled, an entry may win again in a later round. If the pool is
+smaller than the requested group, the round uses the number of distinct entries
+available. The final round also respects the remaining overall target.
+
+Finishers are saved as they cross. The group appears in a large center reveal,
+then moves into the winners tray. The next round starts only with the host's
+click. Undo round returns every winner from that run to its original field.
+
+NEW IN V13: LAST N BALLS STANDING
+Winners per round is now the number of actual survivors in one physical game.
+Example: 4 per round = play once until exactly four balls remain inside.
+Those four are the winners. There is no separate draw for each survivor.
+
+One rigid ring turns clockwise with a fixed-size opening. The opening never
+grows. Ball-to-ball impacts, wall bounces and the rounded opening endpoints
+determine exits. Surviving balls freeze at the exact target count, including
+when multiple exits occur within the same simulation step.
+
+Escaped balls stay solid and keep moving until their entire disc is outside
+the arena. They do not fade or vanish on a timer. Winners are saved as soon as
+the target is reached, then revealed after outgoing balls clear the viewport.
+If the winner target equals the field size, the entire field wins.
+
+Circle has a natural physical finish, not a countdown; its duration varies.
+The clean tonal collision sounds and continuous score from V11 remain.
+Other modes keep their configurable animation duration.
+
+NEW IN V13: MATCHING WINNER APPEARANCE
+The actual winning entry keeps its name/number, game artwork and color across
+the large reveal, round tray, winner details, History and saved session:
+- Duck Race: the same duck design and duck color, with finishing rank.
+- Last Ball Standing: the actual survivor's ball color.
+- Bingo Ball Draw: the selected mixing ball's color.
+- Wheel: the selected wheel segment's color.
+- Line Elimination: the surviving card's color.
+- Dual Raffle: participant and prize keep their own selected segment colors.
+
+Grouped reveals show up to six entries at once. Larger groups use pages and
+stay open until Show in winners is clicked. Long labels wrap/fit inside the
+artwork; clicking a winner also opens its full name and prize in Details.
+V13 sessions retain appearance metadata. Older records without that metadata
+load with compatible default artwork; their original colors were not saved.
+
+RAFFLE CONTROLS AND DUAL RAFFLE
+For Wheel, Bingo Ball Draw, Line Elimination and Dual Raffle, manual draw remains
+one click per selection. Auto round is optional for these modes and completes
+only the current round. Duck/Circle instead complete one group in one run.
+
+Winners per round controls the group. Overall winner target controls the event.
+The stage keeps completed winners until the next round. Groups above six have
+paged winner trays and complete records in History.
+
+Dual Raffle has separate NAME/NUMBER and PRIZE panels. Choose participant first,
+prize first or both together. The button identifies the next selection.
+A first selection stays locked; a completed pair consumes one prize and counts
+as one winner. Prize inventory sets the overall target. Saved sessions retain
+pending selections. Center reveals show each selected side and completed pair.
+
+BINGO BALL DRAW
+The existing glass drum, tumbling balls, funnel and outlet remain. Each eligible
+entry has one persistent ball. Numbers, names and leading-zero labels work.
+The selected ball moves from the drum to the outlet, gets a large center
+reveal, then appears in the winners tray. The latest large ball remains until
+the next draw. Its color now matches the selected ball and saved result.
+
+PARTICIPANTS, EDITING AND SAVED DATA
+- Type/paste entries directly; an Excel upload is not required.
+- Generate a configurable range of numbers.
+- Choose original order, alphabetical order or shuffle.
+- Set the event title and purpose, e.g. AGAPE — FIRST 6 TO EAT.
+- Edit targets and participants while retaining already-awarded entries.
+- New raffle clears the current setup after a centered app-styled confirmation.
+- Files > Save setup stores reusable participants, prizes and draw settings.
+- Files > Save session includes winners, remaining entries and round state.
+- Setup > Save/load entries uses plain text.
+- Browser presets stay in that browser; exported JSON files can be moved.
+
+LAYOUT AND PRACTICAL SIZE LIMITS
+Duck/Circle use the full-width arena and a compact winners tray. Fullscreen
+preserves the large center reveal independently of tray sizing. Portrait
+fullscreen uses two rows of three slots; short layouts use compact artwork.
+The main stage is constrained to the viewport. Setup and History dialogs may
+scroll internally to keep their controls usable.
+
+Raffle accepts up to 10,000 entries. All eligible ducks/balls remain in their
+field, but dense rosters necessarily use smaller markers and shorter labels.
+Up to 32 duck labels were checked for persistent, non-overlapping placement in
+compact test scenes. Thousands of full labels cannot all stay large in one
+small viewport. Full results remain available in winner details and exports.
+Wheel labels are omitted above 160 slices; Line features up to 24 entries while
+selection still uses the full pool.
+
+EXISTING BINGO
+Play Bingo still opens the existing Bingo application. Its application file,
+sound, Firebase configuration, database rules and QR code files are preserved.
+The home page retains room-link redirects. Multiplayer Bingo continues to need
+its existing Firebase/HTTPS setup; the raffle Bingo Ball game is separate.
+Earlier setup notes remain in docs/PREVIOUS-SETUP-NOTES.txt.
+
+VALIDATION
+See docs/V13-VALIDATION.txt for the current verification scope. Checks execute
+the actual game/controller/file/reveal/audio modules with native canvas and
+DOM/media substitutes. They cover grouped winners, collisions, color identity,
+Undo, save/load, Christmas controls, snowfall and sound lifecycle/waveforms.
+Production canvas frames were rendered and inspected.
+
+A real-browser viewport/fullscreen and physical-speaker run was not available
+in this build environment. The checks do not establish actual-device frame
+rates or speaker playback. Rehearse on the presentation device before the event.
+

@@ -1,0 +1,87 @@
+/* V11: a Bingo draw stage, generous winner cards and an arena-only reveal. */
+#stage.is-ball { grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"head" "arena" "round" "actions" "status"; }
+#stage.is-ball .event-head { grid-area:head; }
+#stage.is-ball .arena-wrap { grid-area:arena; }
+#stage.is-ball .result-bar { display:none; }
+#stage.is-ball #roundSection { grid-area:round; }
+#stage.is-ball .actions { grid-area:actions; }
+#stage.is-ball #status { grid-area:status; }
+
+.winner .name,.winner .prize { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.3em; }
+.winner .ball span { line-height:.9; }
+.winner .name { font-size:clamp(12px,1.7vh,18px);line-height:1.12; }
+.winner .prize { font-size:clamp(11px,1.45vh,16px);line-height:1.12; }
+
+/* Keep past winners visible while the new selection fills only the arena.
+   Overflow opens briefly for the ball's flight into the visible winner slot. */
+#arenaWrap.reveal-open { overflow:visible;z-index:8; }
+#arenaWrap .winner-spotlight { inset:0;overflow:visible; }
+#arenaWrap .winner-spotlight::before { display:none; }
+.spotlight-card { position:relative;width:100%;height:100%;max-height:100%;padding:26px 20px 44px;gap:7px;justify-content:center; }
+.spotlight-ball { width:var(--reveal-diameter,70%);height:var(--reveal-diameter,auto);max-width:none;max-height:none;flex:none; }
+.spotlight-face { padding:0; }
+.spotlight-name { line-height:1.05;letter-spacing:-.035em; }
+.spotlight-kicker { position:absolute;top:9px;left:9px;right:9px;text-align:center;font-size:clamp(10px,1.4vh,15px);line-height:1.1; }
+.spotlight-prize { font-size:clamp(15px,2.3vh,29px);line-height:1.12;max-width:94%;max-height:2.24em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden; }
+.spotlight-note { position:absolute;left:12px;bottom:12px;max-width:58%;font-size:clamp(10px,1.55vh,17px);line-height:1.15;text-align:left; }
+#spotlightContinue { position:absolute;right:10px;bottom:9px;padding:6px 11px;font-size:11px;line-height:1.2;min-height:28px; }
+.winner-spotlight.compact .spotlight-card { padding:21px 8px 32px;gap:5px; }
+.winner-spotlight.compact .spotlight-note { display:none; }
+.winner-spotlight.compact .spotlight-kicker { top:6px;font-size:9px; }
+.winner-spotlight.compact .spotlight-prize { font-size:12px; }
+.winner-spotlight.compact #spotlightContinue { bottom:5px;right:6px;font-size:9px;min-height:22px;padding:3px 7px; }
+
+/* Landscape fullscreen: a large arena plus six readable cards in two columns. */
+body.presentation #stage,
+body.presentation #stage.is-ball,
+body.presentation #stage.is-dual { grid-template-columns:minmax(0,1fr) clamp(280px,25vw,380px);grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"arena round" "actions round" "status round"; }
+body.presentation #roundSection { padding:10px 9px; }
+body.presentation .round-head { font-size:13px;gap:6px; }
+body.presentation #roundBalls { grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);gap:10px 8px;align-items:center; }
+body.presentation .winner { gap:5px;min-width:0;min-height:0; }
+body.presentation .winner .ball { width:clamp(66px,11.5dvh,136px); }
+body.presentation .winner .name { font-size:clamp(15px,1.9dvh,22px);line-height:1.12;max-height:2.3em; }
+body.presentation .winner .prize { font-size:clamp(12px,1.55dvh,18px);line-height:1.12;max-height:2.3em; }
+body.presentation #stage.unconfigured { grid-template-columns:minmax(0,1fr);grid-template-areas:"arena" "actions" "status"; }
+
+/* Narrow portrait: two complete rows, with a bounded tray below the draw. */
+@media(max-width:760px) and (min-height:531px) {
+  body.presentation #stage,
+  body.presentation #stage.is-ball,
+  body.presentation #stage.is-dual { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto!important;grid-template-areas:"arena" "round" "actions" "status"; }
+  body.presentation #roundSection { height:clamp(190px,29dvh,248px);padding:6px 7px; }
+  body.presentation .round-head { font-size:11px;margin-bottom:4px; }
+  body.presentation #roundBalls { grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px 7px; }
+  body.presentation .winner { gap:3px; }
+  body.presentation .winner .ball { width:clamp(43px,7.3dvh,64px); }
+  body.presentation .winner .name { font-size:13px;line-height:1.1;max-height:2.22em; }
+  body.presentation .winner .prize { font-size:11px;line-height:1.1;max-height:2.22em; }
+  body.presentation .is-dual .winner .ball { width:clamp(34px,5.4dvh,48px); }
+  body.presentation .is-dual .winner { gap:2px; }
+  body.presentation .actions button { min-height:34px;padding:6px;font-size:11px; }
+  body.presentation .actions .primary { font-size:13px; }
+  body.presentation #stage.unconfigured { grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"arena" "actions" "status"; }
+}
+
+/* Short landscape uses the width for one row of six instead of tiny side balls. */
+@media(max-height:530px) {
+  body.presentation #stage,
+  body.presentation #stage.is-ball,
+  body.presentation #stage.is-dual { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto!important;grid-template-areas:"arena" "round" "actions" "status"; }
+  body.presentation #roundSection { padding:4px 6px; }
+  body.presentation .round-head { font-size:10px;margin-bottom:3px; }
+  body.presentation #roundBalls { grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px; }
+  body.presentation .winner { gap:2px; }
+  body.presentation .winner .ball { width:clamp(36px,10.5dvh,54px); }
+  body.presentation .winner .name { font-size:12px;line-height:1.05;max-height:2.12em; }
+  body.presentation .winner .prize { font-size:10px;line-height:1.05;max-height:1.1em;-webkit-line-clamp:1; }
+  body.presentation .round-head { flex-wrap:nowrap; }
+  body.presentation #stage.unconfigured { grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"arena" "actions" "status"; }
+}
+
+@media(max-width:520px) and (max-height:530px) {
+  body.presentation #roundBalls { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+  body.presentation .winner .ball { width:32px; }
+  body.presentation .winner .name { font-size:11px;max-height:1.1em;-webkit-line-clamp:1; }
+  body.presentation .winner .prize { font-size:9px; }
+}

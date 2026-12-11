@@ -1,0 +1,92 @@
+EVENT LIVE V12 — CHANGE AND VALIDATION NOTES
+===========================================
+
+DELIVERED CHANGES
+- A dedicated Monito / Monita page with left giver and right recipient gifts.
+- Separate draws or a continuous recipient-to-next-giver exchange.
+- Manual draw/review/next-pair flow, one giver and one recipient assignment per
+  person, no self-gift, and a complete final chain in continuous mode.
+- Direct paste/TXT names, reusable setup JSON, full session JSON, CSV pairs,
+  local autosave, Undo, app-styled confirmation, themes and fullscreen controls.
+- Shared-river Duck Race with one finish line, no individual lanes or paging,
+  persistent entries and persistent small-group labels above the ducks.
+- Compact Games navigation and gift-exchange entry points in Raffle.
+
+PAIRING ENGINE
+All checks passed using the actual production monito-engine.js:
+- Exhaustive eligible branches for groups of 2, 3, 4 and 5 in both modes.
+  Separate-mode availability was checked against an independent matching oracle.
+- 2,376 sampled complete sessions, covering every group size from 2 through 100,
+  with 121,176 resulting pairs and no self-gifts or repeated roles.
+- Continuous mode uses every participant before closing to the first giver.
+- Separate mode excludes choices that would strand the final person with self.
+- Pending/review/complete JSON states, Undo before and after advance, and
+  reopening a completed exchange retain valid assignments.
+- Frozen inputs, defensive copies, phase guards and RNG validation passed.
+- 42 malformed-import fixtures were rejected, including duplicate assignments,
+  contradictory phases, early chain closure, broken chains and sparse arrays.
+- A 10,000-person roster was created and completed its first pair. A complete
+  10,000-person exchange was not simulated; this is not a performance guarantee.
+- The default random source uses crypto.getRandomValues with rejection sampling.
+
+GIFT PAGE CONTROLLER
+14 groups passed using actual HTML IDs and production engine/controller scripts
+with DOM, timer, storage and media substitutes:
+- Empty/manual startup and two-stage giver/recipient selection.
+- Repeat-click guards and one saved selection per draw animation.
+- Continuous carry-over, manual Next pair and final cycle closure.
+- Refresh during animation restores the committed selection without rerolling.
+- Title/audio changes retain pairs; roster/mode replacement asks before reset.
+- Minimum/duplicate names validation and Undo after continuous carry.
+- Setup/session/TXT/CSV export, valid import and rejected unrelated JSON.
+- TXT imports edit the draft until the user saves it.
+- Sound preview routing and Stop/close/page-leave cleanup.
+- Centered new-exchange confirmation, pagination and theme/fullscreen handlers.
+- Storage failure reports the need to save a file.
+- Back-forward-cache return restores the committed UI without replaying audio.
+- Late file reads cannot replace a reset exchange, override a newer file
+  selection, interrupt an active draw or reopen cancelled Setup.
+
+DUCK RACE
+17 groups passed with native canvas rendering:
+- One shared course contains every entry for rosters of 1, 6, 24, 100, 1,000
+  and 10,000; entry objects/IDs remain stable throughout the race.
+- The supplied winner is the first duck to cross the finish line.
+- Ducks move forward, change relative positions and weave laterally.
+- Repainting and resizing preserve motion and the selected identity.
+- Legacy duck-page state cannot hide participants.
+- At 49 sampled frames every label stayed visible with zero label-box overlap
+  for 6 names and 24 numbers in a 370x360 arena, and 32 numbers in 300x200.
+- Canvas bounds were checked in portrait, desktop and short wide arenas.
+- Desktop and mobile rendered frames were visually inspected.
+
+Groups up to 32 use a persistent label layer. At larger sizes the complete
+field remains present, but label size/coverage follows available space. A small
+screen cannot show thousands of large names simultaneously. The selected winner
+still receives the large normal raffle reveal and saved winner entry.
+
+RAFFLE INTEGRATION
+Four groups passed using the initialized raffle controller and native canvas:
+- All five existing mode previews initialize with the new navigation.
+- Three actual manual Duck Race draws agreed across first finisher, center
+  announcement and saved history, using the full remaining pool each time.
+- A completed round waits for the host before the next round.
+- Existing Bingo, Circle physics, Bingo mixer, dual draw, audio, file formats,
+  Firebase configuration and QR implementation are unchanged from V11.
+
+RELEASE CHECKS
+- JavaScript syntax, HTML IDs and all local page references were checked.
+- Stylesheet delimiters and new controller element references were checked.
+- Obsolete duck lane/page controls were removed from the host UI and handlers.
+- Existing audio assets are byte-identical to V11.
+- The release ZIP was read back and every archived file compared with its source.
+
+PRACTICAL LIMITS
+These are source, logic and native-canvas checks, not a real-browser test run.
+DOM/media substitutes do not prove browser layout/fullscreen geometry, visual
+animation compositing, audio playback quality or event-device frame rate.
+Physical speakers were not tested. Rehearse the downloaded app on the actual
+display and speakers before using it at an event.
+
+No external service or new dependency is required by Monito / Monita or Duck
+Race. Keep all files and the audio folder together when extracting or hosting.

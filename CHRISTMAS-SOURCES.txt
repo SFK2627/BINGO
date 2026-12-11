@@ -1,0 +1,64 @@
+EVENT LIVE V13 — ORIGINAL CHRISTMAS AUDIO
+
+Newly composed for the Monito / Monita page
+This score is an original 6/8 Christmas-style instrumental miniature in
+D major. It uses a melodic synthesized celesta, higher bell accents, voiced
+string-style chords, plucked bass and arpeggios. Short stereo reflections
+provide space. It contains no noise/static generator, sampled hiss,
+downloaded recording, existing carol recording or third-party sample pack.
+
+Files (44.1 kHz, stereo, 16-bit PCM)
+christmas-music.wav      24.00 s  Sixteen-bar flowing Christmas background
+christmas-draw.wav        6.00 s  Continuous celesta/bass anticipation loop
+christmas-rise.wav        1.35 s  Rising bell flourish before a draw resolves
+christmas-reveal.wav      2.80 s  Individual gift-name reveal and warm chord
+christmas-complete.wav    4.50 s  Distinct final-exchange resolving fanfare
+
+Production score and offline playback
+All five WAVs are exported from compose() in christmas-audio.js. The runtime
+uses that identical score to prepare stereo AudioBuffers in a local Blob
+worker. The worker uses only the trusted score code in this module, has no
+network dependency, and transfers the finished samples to the main thread.
+It never plays audio. This keeps long score preparation out of the page's
+animation thread. Finished buffers are cached and loop on the audio clock.
+
+The local WAVs preload silently and are the immediate playback fallback while
+buffers are warming, when workers are unavailable, or when Web Audio cannot
+resume. An already-playing fallback is allowed to continue; preparing a
+buffer never restarts a stream or causes a surprise autoplay. Direct file://
+use does not require fetch, a server, a CDN or an internet recording.
+
+Loop construction and transitions
+Notes and reflection tails wrap into the beginning of the music and draw
+loops, preserving the waveform at their boundaries. Cue notes use smooth
+attacks/releases, and one-shot endings have a short zero-ended taper.
+The draw starts quietly and builds on one continuous source. A separate
+rising bell cue is timed near the selected draw's end. Reveal transitions
+fade the outgoing draw/flourish for 240 ms while the new cue fades in for
+120 ms. A first-use buffer is prepared before its crossfade begins.
+
+Music and effects have independent volume controls. Music starts only on a
+Draw click or explicit music preview, continues between pairs when enabled,
+and ducks under draw/reveal effects before returning gently. Volume changes
+adjust current playback; they do not restart its track. Stop Preview stops
+its preview, while the main Stop All control stops effects and background.
+Stop All also suppresses an already-scheduled reveal until a fresh Draw or
+Preview action. Pending context resumes, media promises and worker results
+cannot restart cancelled sounds. Initial load/configuration is silent.
+
+The existing raffle-audio.js, Bingo audio and other raffle WAVs are separate
+and unchanged by this Christmas module.
+
+Auditable preview and validation
+MONITO-CHRISTMAS-V13-SOUND-PREVIEW.wav is a 20.2-second offline mix using the
+actual production WAVs at the app defaults: effects 70%, music 25%. It shows
+background music, a draw buildup, the reveal handoff, music returning between
+pairs, and the final-exchange fanfare. It is not a browser or microphone
+recording. Default preview peak is approximately -7.59 dBFS.
+
+Checks cover stereo PCM, clipping/headroom, production-score matching,
+loop slope continuity, cue endpoints, tonal/high-frequency energy, varied
+full-volume crossfade phases, worker execution, readiness/cancellation,
+live sliders and actual Monito controller routes through the audio module.
+These are waveform/code tests, not a claim of subjective listening or
+physical-speaker/browser playback verification.

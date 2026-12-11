@@ -1,0 +1,123 @@
+EVENT LIVE V13 — VALIDATION
+==========================
+
+Build scope
+V12 is the baseline. V13 adds the English Christmas Monito page and direct
+homepage entry, one-run Duck/Circle winner groups, and persistent game-specific
+winner artwork. The README describes the current behavior.
+
+Executed checks: 84 focused groups
+---------------------------------
+14 Duck renderer groups
+- Level, stationary starts; unchanged roster/identity while moving or resizing.
+- One first-N race, exact returned crossing order and one crossing per winner.
+- N1, N4, target equal to pool size, skipped frames and all entries represented.
+- Persistent participant colors and exact high-resolution duck artwork.
+- Compact label checks over 49 sampled frames, including 6 names and 24 numbers
+  at 370x360 and 32 numbers at 300x200. No measured label-box overlaps.
+- Full-roster representation exercised through 10,000 entries; this is not a
+  claim that thousands of complete names are simultaneously legible.
+
+10 Circle physics groups
+- N1, N4 and target equal to field; no winners exposed before play starts.
+- Actual survivors, exact target threshold and same-step exit ordering.
+- Fixed opening, clockwise rigid ring, real collisions and deterministic seeds.
+- Survivors freeze when decided; escaped balls remain solid until offscreen.
+- Exact survivor color and entries returned to the host.
+
+9 Raffle controller/integration groups
+- One click produces six finishers, one active race and one group reveal.
+- Repeated clicks cannot produce duplicate draws while the controller is busy.
+- Next-round action starts one new run; Undo restores the whole field order.
+- Repeat winners remain distinct inside a round; final smaller groups respect
+  the overall target and available participant count.
+- Real physics yields four survivors, saved before outbound clearance.
+- Full-field Circle target returns everyone without eliminating an entry.
+- Center group reveal completes before the saved group is shown in the tray.
+- Wheel, Line, Bingo and Dual carry actual selected colors through results.
+- New/legacy sessions preserve records and pending selections; invalid color
+  metadata is rejected.
+
+4 independent backup/state groups
+- Two saved batch groups undo to each exact previous roster order.
+- Repeat groups smaller than configured batch retain round limits.
+- Both sequential dual orders retain the selected side, index and next action.
+- Legacy V12 records load; current appearance survives changing the game mode.
+
+8 actual reveal-controller groups
+- Single reveal, dual participant/prize and a six-winner group use their proper
+  artwork, colors, labels and captions.
+- Thirteen winners page across three panels and wait for host confirmation.
+- Dismiss during entrance/hold settles cleanly; an old reveal cannot clear a
+  new one. Pending selections and reduced-motion paths are exercised.
+- Fullscreen/batch tray rules are scoped to .winner .winner-art and cannot
+  shrink the center reveal. Portrait standard/dual and short-height size
+  overrides are present. This is source/cascade verification, not browser
+  viewport measurement.
+
+18 Monito controller groups
+- Existing pairing, manual phases, continuous carry, Undo, save/load and
+  refresh recovery remain intact.
+- English UI/error strings and untouched participant/event text.
+- Music/effects settings and preview/Stop routes.
+- V12 files without music fields load with compatible defaults and no autoplay.
+
+6 page/decor groups
+- Direct Monito homepage link and preserved Bingo room redirect.
+- Christmas frame/assets, responsive source constraints and controls.
+- One snowfall canvas/RAF, bounded particle count and pixel ratio.
+- Hidden-page/teardown pause, saved toggle and reduced-motion behavior.
+
+11 Christmas audio groups
+- Silent initialization; local WAV fallback.
+- Draw buildup, timed rise, smooth handoff and distinct completion cue.
+- Separate live music/effects levels without restarting active playback.
+- Background music continues between pairs and ducks during effects.
+- Owned previews and main playback have separate Stop behavior.
+- Stop cancels pending worker/media/context promises; delayed readiness cannot
+  autoplay or resurrect a cancelled track.
+
+4 actual Monito/audio integration groups
+- The real gift controller routes through the real Christmas audio module.
+- Draw, gift reveal, final exchange and live preview settings.
+- Main Stop during animation suppresses the scheduled reveal until another
+  intentional Draw or Preview action.
+
+Additional audio checks
+-----------------------
+The worker program executes in an independent worker and produces matching PCM.
+Five 44.1 kHz stereo WAVs match the production score. Numeric waveform checks
+cover headroom, endpoints, loop slope continuity and absence of silent breaks.
+Varied full-volume transition samples peak below 0.594 (full scale 1.0).
+The 20.2-second preview uses effects 70% / music 25% and peaks at -7.59 dBFS.
+These values describe the generated signals, not a physical sound system.
+
+Release audit
+-------------
+All 16 root JavaScript modules pass node --check. Changed HTML pages pass unique
+ID, local reference, inline-script and static DOM-ID audits. Local CSS asset
+references resolve.
+
+Byte-for-byte comparison preserves the existing Bingo app and sound, shared
+raffle sound module and source notes, gift pairing engine, Firebase configuration,
+database rules, QR library/license and all 21 existing WAV assets.
+
+The archive is tested for CRC errors and every archived file is compared
+byte-for-byte against the V13 source directory. The ZIP has a flat app root;
+index.html and its companion files are extracted together.
+
+Visual material
+---------------
+Production native-canvas frames were rendered and visually inspected, including
+desktop/compact Duck races and Circle survivors. RAFFLE-V13-PREVIEW.png uses
+actual production renderers and WinnerVisuals.capture/paint. It explicitly
+identifies itself as a renderer preview, not an HTML/browser screenshot.
+
+Verification boundary
+---------------------
+These checks execute production logic and native canvas with controlled DOM,
+timer, WebAnimation, worker and media substitutes where necessary. They do not
+establish browser geometry, fullscreen behavior on particular devices, actual
+frame rates, screen-reader behavior or physical-speaker playback. A real browser
+and physical-speaker test was not available in this build environment.
+

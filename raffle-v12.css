@@ -1,0 +1,18 @@
+/* V12: compact game navigation and Monito / Monita entry points. */
+.games-menu { position:relative;flex:none;z-index:30; }
+.games-menu summary { list-style:none;cursor:pointer;user-select:none; }
+.games-menu summary::-webkit-details-marker { display:none; }
+.games-menu[open] summary { border-color:var(--accent);color:var(--accent); }
+.games-popover { position:absolute;right:0;top:calc(100% + 7px);width:250px;max-width:90vw;display:grid;gap:5px;padding:7px;border:1px solid var(--edge);border-radius:12px;background:var(--surface);box-shadow:0 12px 35px #0005; }
+.games-popover a { display:grid;gap:4px;padding:12px;border-radius:7px;background:var(--raised);font-size:14px; }
+.games-popover a:hover { border-color:var(--accent);color:var(--accent); }
+.games-popover small { color:var(--muted);font-size:11px; }
+.empty-game-actions { display:flex;justify-content:center;flex-wrap:wrap;gap:8px; }
+.gift-entry { display:flex;align-items:center;justify-content:center;border:1px solid var(--edge);border-radius:8px;background:var(--raised);padding:9px 13px;font-size:13px;font-weight:750; }
+.gift-entry:hover { border-color:var(--accent); }
+.mode-gift { text-align:left;display:grid;gap:4px;padding:12px 10px;min-width:0;font-size:13px;line-height:1.15;border:1px solid var(--edge);border-radius:10px;background:var(--raised); }
+.mode-gift:hover { border-color:var(--accent); }
+.mode-gift b { color:var(--accent); }
+.arena-wrap[data-game=duck] .arena-tag { display:none; }
+@media(max-width:600px) { .games-popover { width:225px; }.gift-entry{font-size:12px;padding:7px 10px}.empty-game-actions{gap:6px} }
+@media(max-height:530px) { .gift-entry{padding:5px 10px;font-size:12px}.empty-game-actions{gap:5px} }

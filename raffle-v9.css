@@ -1,0 +1,133 @@
+/* V9: explicit participant/prize stages and a fullscreen layout for presenting. */
+#stage.is-dual { grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"head" "arena" "round" "actions" "status"; }
+#stage.is-dual .event-head { grid-area:head; }
+#stage.is-dual .arena-wrap { grid-area:arena; }
+#stage.is-dual .result-bar { display:none; }
+#stage.is-dual #roundSection { grid-area:round; }
+#stage.is-dual .actions { grid-area:actions; }
+#stage.is-dual #status { grid-area:status; }
+#stage.is-dual .arena-wrap { border:0;background:transparent;box-shadow:none; }
+.dual-stage { position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;min-width:0;min-height:0; }
+.dual-guide { display:flex;justify-content:center;align-items:center;gap:10px;min-height:24px;line-height:1.15; }
+.dual-guide strong { font-size:12px;font-weight:750;color:var(--ink); }
+.dual-guide span { font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:750;border-left:1px solid var(--edge);padding-left:10px; }
+.dual-boards { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0;min-width:0; }
+.dual-boards.vertical { grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr)); }
+.dual-panel { --role:#7de0dc;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;border:1px solid var(--edge);border-radius:15px;background:var(--arena);overflow:hidden; }
+.dual-panel.prize-panel { --role:#f4ca74; }
+body.light .dual-panel { --role:#087977; }
+body.light .dual-panel.prize-panel { --role:#87520c; }
+.dual-panel[data-state=drawing] { border-color:var(--role);box-shadow:inset 0 0 0 1px var(--role); }
+.dual-panel[data-state=selected] { border-color:var(--green); }
+.dual-panel[data-state=next] { border-color:color-mix(in srgb,var(--role) 65%,var(--edge)); }
+.dual-panel-head { display:flex;justify-content:space-between;gap:6px;align-items:center;padding:9px 12px 4px;min-width:0; }
+.dual-role { display:grid;gap:2px;min-width:0; }
+.dual-role h2 { font-size:clamp(14px,1.8vw,25px);line-height:1.05;color:var(--role);letter-spacing:.06em;font-weight:850; }
+.dual-role span { font-size:11px;line-height:1.1;color:var(--muted);font-variant-numeric:tabular-nums; }
+.dual-state { border:1px solid var(--edge);background:var(--surface);border-radius:30px;padding:5px 8px;font-size:9px;font-weight:800;letter-spacing:.04em;color:var(--muted);text-align:center;line-height:1.2;max-width:46%; }
+.dual-panel[data-state=drawing] .dual-state { background:var(--role);color:var(--bg);border-color:var(--role); }
+.dual-panel[data-state=selected] .dual-state { color:var(--green);border-color:var(--green); }
+.dual-panel[data-state=next] .dual-state { color:var(--role); }
+.dual-wheel-frame { position:relative;min-width:0;min-height:0; }
+.dual-wheel-frame canvas { position:absolute;inset:0;display:block;width:100%;height:100%; }
+.dual-selection { display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:48px;max-height:90px;padding:5px 12px 9px;text-align:center;min-width:0; }
+.dual-selection span { color:var(--muted);font-size:10px;line-height:1.1; }
+.dual-selection strong { font-size:clamp(17px,2.2vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.1;color:var(--muted);overflow-wrap:anywhere;width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden; }
+.dual-selection strong.has-value { color:var(--role); }
+.dual-instruction { text-align:center;font-size:11px;line-height:1.2;color:var(--muted);min-height:14px; }
+.is-dual .actions .primary { letter-spacing:.035em;font-size:clamp(14px,1.7vw,20px); }
+.presentation-heading { min-width:0;flex:1;line-height:1.1; }
+.presentation-heading h1 { font-size:clamp(14px,1.5vw,23px);font-weight:800;letter-spacing:-.025em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden; }
+.presentation-heading p { font-size:10px;color:var(--accent);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-height:1.2em; }
+.presentation-heading p:empty { display:none; }
+.duration-note { color:var(--muted);font-size:11px;font-weight:500;line-height:1.35; }
+.circle-live-status { position:absolute;right:10px;top:8px;color:var(--muted);font-size:10px;letter-spacing:.02em;pointer-events:none;font-variant-numeric:tabular-nums; }
+
+/* The Fullscreen API targets documentElement. This class also provides an
+   expanded in-window view on devices whose browser cannot enter native mode. */
+body.presentation .raffle-app { width:100%;max-width:none;height:100dvh;padding:5px;gap:4px;grid-template-rows:auto minmax(0,1fr); }
+body.presentation .topbar { min-height:30px; }
+body.presentation .topbar .brand { display:none; }
+body.presentation .topbar .tool { min-height:29px;padding:5px 8px;font-size:12px; }
+body.presentation #stage,
+body.presentation #stage.is-dual,
+body.presentation #stage.unconfigured { grid-template-columns:minmax(0,1fr) clamp(145px,14vw,215px);grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"arena round" "actions round" "status round";padding:4px;gap:5px;border:0;border-radius:10px;box-shadow:none; }
+body.presentation #stage .event-head,
+body.presentation #stage .result-bar { display:none; }
+body.presentation .arena-wrap { grid-area:arena; }
+body.presentation .actions { grid-area:actions; }
+body.presentation #status { grid-area:status; }
+body.presentation #roundSection { grid-area:round;display:grid;grid-template-rows:auto minmax(0,1fr);align-content:start;min-height:0;padding:9px 7px;overflow:hidden; }
+body.presentation .round-head { flex-wrap:wrap;gap:4px;font-size:11px;margin-bottom:5px; }
+body.presentation #roundBalls { grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);align-items:center;gap:9px 5px;min-height:0; }
+body.presentation .winner { justify-content:center;gap:4px;min-height:0; }
+body.presentation .winner .ball { width:clamp(29px,6.3vh,66px); }
+body.presentation .winner .name { font-size:clamp(10px,1.35vh,14px);line-height:1.15; }
+body.presentation .winner .prize { font-size:clamp(9px,1.2vh,12px);line-height:1.15; }
+body.presentation .actions { grid-template-columns:minmax(0,1fr) auto auto;gap:6px; }
+body.presentation .actions button { min-height:37px;padding:7px 12px; }
+body.presentation .actions .primary { font-size:clamp(14px,1.35vw,19px); }
+body.presentation #status { font-size:10px;min-height:12px; }
+body.presentation .unconfigured #roundSection { display:none; }
+body.presentation #stage.unconfigured { grid-template-columns:1fr;grid-template-areas:"arena" "actions" "status"; }
+
+@media(max-width:650px) {
+  .dual-boards { gap:5px; }
+  .dual-panel { border-radius:10px; }
+  .dual-panel-head { padding:7px 7px 2px;align-items:start; }
+  .dual-role h2 { font-size:15px; }
+  .dual-role span { font-size:9px; }
+  .dual-state { padding:4px 5px;font-size:8px; }
+  .dual-selection { min-height:37px;max-height:67px;padding:3px 8px 6px; }
+  .dual-selection strong { font-size:18px; }
+  .dual-selection span { font-size:9px; }
+  .dual-guide { gap:6px;min-height:20px; }
+  .dual-guide strong { font-size:10px; }
+  .dual-guide span { font-size:8px;padding-left:6px; }
+  .dual-instruction { font-size:9px;min-height:11px; }
+  .is-dual .actions .primary { font-size:12px; }
+  body.presentation .topbar .tool { padding:4px 6px;min-height:29px; }
+  .screen-label { display:none!important; }
+}
+@media(max-width:700px) and (min-height:531px) {
+  body.presentation #stage,
+  body.presentation #stage.is-dual,
+  body.presentation #stage.unconfigured { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto!important;grid-template-areas:"arena" "round" "actions" "status"; }
+  body.presentation #roundSection { padding:5px 6px; }
+  body.presentation #roundBalls { grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px; }
+  body.presentation .winner .ball { width:32px; }
+  body.presentation .winner .name { font-size:10px;max-height:24px; }
+  body.presentation .winner .prize { font-size:9px;max-height:22px; }
+  body.presentation .winner { gap:2px; }
+  body.presentation .round-head { margin-bottom:4px;font-size:10px; }
+  body.presentation .actions button { min-height:34px;padding:6px;font-size:11px; }
+  body.presentation .actions .primary { font-size:12px; }
+  body.presentation .presentation-heading h1 { font-size:14px; }
+}
+@media(max-height:530px) {
+  .dual-panel-head { padding:5px 8px 1px; }
+  .dual-role h2 { font-size:15px; }
+  .dual-role span { font-size:9px; }
+  .dual-selection { min-height:34px;max-height:48px;padding:2px 7px 5px; }
+  .dual-selection strong { font-size:17px;-webkit-line-clamp:2; }
+  .dual-selection span { font-size:8px; }
+  .dual-guide { min-height:18px; }
+  .dual-guide strong { font-size:10px; }
+  .dual-guide span { font-size:8px; }
+  .dual-instruction { font-size:9px;min-height:10px; }
+  body.presentation #stage,body.presentation #stage.is-dual { grid-template-columns:minmax(0,1fr) 135px; }
+  body.presentation .topbar { min-height:26px; }
+  body.presentation .topbar .tool { min-height:25px;padding:3px 6px;font-size:11px; }
+  body.presentation .actions button { min-height:27px;padding:3px 8px;font-size:11px; }
+  body.presentation #roundSection { padding:5px; }
+  body.presentation #roundBalls { gap:4px; }
+  body.presentation .winner .ball { width:27px; }
+  body.presentation .winner .name { font-size:9px; }
+  body.presentation .winner .prize { font-size:8px; }
+}
+
+/* Count is drawn once on canvas; this accessible value does not cover the game. */
+.circle-live-status { width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0; }
+
+/* V10: Circle has a natural finish, not an animation-duration input. */
+.circle-finish { display:block;padding:9px 11px;min-height:38px;border:1px solid var(--edge);border-radius:8px;background:var(--raised);color:var(--accent);font-weight:750;line-height:1.2; }

@@ -1,0 +1,100 @@
+EVENT LIVE V8 — RAFFLE STUDIO + BINGO
+======================================
+
+START HERE
+1. Extract the entire ZIP into a new folder.
+2. Keep all HTML, CSS, JavaScript and the audio folder together.
+3. Open index.html and choose Raffle or Play Bingo.
+4. In Raffle, open Setup to enter your event, entries and winner targets.
+   You can type/paste names directly, generate numbers or load saved files.
+5. Choose your game under Draw rules. Open Audio to try the live sound controls.
+
+You do not need npm or a build step. For an existing hosted copy, upload the
+whole extracted folder so the new CSS, scripts and sounds are included.
+
+WHAT CHANGED IN V8
+- Audio changes are audible in the Audio panel. Moving a volume slider adjusts
+  the current sample; it does not stack a new sound on every movement.
+- New local Grand stage sounds: drum/wood spin, duck race rhythm, suspense,
+  winner stinger, round fanfare and background music.
+- Original Bingo sound remains available. Bingo Ball uses its rolling sound
+  and chime. The original rolling recording needs internet; it has the existing
+  local synthesized fallback. The default Grand stage sounds work offline.
+- Preview stops on closing Audio, switching setup tabs or pressing Stop.
+- Duck Race gives every entry a permanent lane and label in All ducks view.
+  No leader-only labels and no 48-duck limit. Close-up pages the same race
+  manually with larger tracks. It does not change the entries or draw result.
+- Circle Survival uses a larger ring, shaded balls, a clearer moving opening
+  and a larger final survivor. Line cards and ropes are also clearer.
+- Winners appear large in the center, then move/fade into the winners dock.
+  The full selected result is saved before the visual presentation, so a page
+  refresh during the announcement cannot discard it.
+- New raffle, file replacement and preset confirmations use a centered,
+  Event Live styled dialog with clear Cancel/Continue choices.
+
+DRAW FLOW
+Manual draw: click Draw once, watch the animation and central reveal, then
+see that winner in the current round. Show in winners skips the remaining
+reveal hold. The app never draws the next manual winner by itself.
+
+Winners per round controls each group. Overall target controls the event.
+For example: round size 6 and target 30 gives five groups of six. Completed
+rounds stay visible until you choose Start next round. Auto round remains
+optional and only completes the current group. Rounds above six winners use
+pages of six in the dock; full results stay in History.
+
+Dual raffle can draw both together, participant first or prize first. For
+sequential draws the first click locks one side; the second click completes
+that participant/prize pair. Only then is a winner added. The prize inventory
+sets the total target. Pending selections are included in saved sessions.
+
+PARTICIPANTS AND SAVED DATA
+- Setup edits preserve past winners. Already-awarded entries must remain in
+  the participant/prize lists; New raffle starts with an entirely empty event.
+- Files > Save setup: reusable event, participants, prizes and draw rules.
+- Files > Save session: setup plus winners, remaining entries and current round.
+- Setup > Save/Load entries: plain text, one entry per line.
+- Saved presets are stored in the current browser. Export JSON to transfer
+  to another browser, computer or location.
+- V7 raffle setup/session files remain supported.
+- A different folder/browser/origin may have separate browser storage. Use
+  Save session in the old app and Load file in this one to move your event.
+
+READABILITY AND SIZE
+The main raffle view uses the available viewport. Setup and History dialogs
+can scroll internally for long content. The All ducks overview includes the
+whole eligible field. Hundreds or thousands of labels cannot all stay large
+on one small screen; use Close-up to inspect them page by page. View changes
+are manual, so labels do not blink or disappear as leaders change.
+
+Very long lane labels may be shortened. The center announcement and the
+winner details use the actual full entry name. The same random selection
+includes the whole eligible pool in every game. Line and Circle scenes show
+up to 24 and 60 entries respectively; the footer indicates the visible count
+when the full eligible pool is larger. Wheel labels are omitted above 160
+entries, while the entire pool remains eligible.
+
+SOUND
+- Grand stage: included original local cues, with timed slowing wheel ticks.
+- Original Bingo: uses the supplied Bingo sound module.
+- Online prize wheel: inherited optional remote style with local fallback.
+  V8 does not depend on its availability.
+Effects volume, music volume and voice are separate settings. Music previews
+require Background music enabled. Effects at 0% or switched off are silent.
+Voice uses the device's available speech engine. Audio starts after a click
+or another user action. See audio/SOURCES.txt for asset provenance.
+
+BINGO
+The Bingo app and Firebase/QR files are preserved from V7. This update is for
+Raffle. Multiplayer Bingo still requires the original Firebase/HTTPS setup.
+The earlier configuration notes are retained in docs/PREVIOUS-SETUP-NOTES.txt.
+
+VALIDATION OF THIS BUILD
+The included source was checked for syntax, linked files and duplicate IDs.
+State/lifecycle tests cover manual rounds, all dual sequences, reveal timing,
+undo, reset confirmation and setup/session load. Actual canvas rendering and
+geometry tests cover stable duck lanes and Circle Survival at several sizes.
+Audio files were decoded and checked for clipped samples. Media/DOM lifecycle
+and input-handler tests use mocks; they do not establish audible speaker
+quality or full browser layout. A real browser rendering/playback run was not
+available in this build environment.
