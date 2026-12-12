@@ -1,0 +1,162 @@
+/* V36: optional game-only focus inside the existing fullscreen layout.
+   Never modifies the raffle canvas, animation state, selection, or winner data. */
+#focusGameToggle[hidden]{display:none!important}
+#focusGameToggle{
+  position:absolute;top:12px;right:64px;z-index:180;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:44px;min-width:145px;padding:9px 14px;
+  color:#fff5df;background:rgba(10,29,46,.88);
+  border:1px solid rgba(253,214,143,.72);border-radius:999px;
+  box-shadow:0 8px 24px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.14);
+  font:800 12px/1.2 ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:.04em;white-space:nowrap;
+  backdrop-filter:blur(12px) saturate(1.2);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);
+  transition:background .18s ease,box-shadow .18s ease;
+}
+#focusGameToggle:hover,#focusGameToggle:focus-visible{
+  color:white;background:rgba(23,60,84,.97);
+  box-shadow:0 8px 28px rgba(0,0,0,.4),0 0 0 2px rgba(248,213,145,.28);
+}
+#focusGameToggle svg{flex:none;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#focusGameToggle .focus-layout-icon{display:none}
+#focusGameToggle[aria-pressed="true"] .focus-view-icon{display:none}
+#focusGameToggle[aria-pressed="true"] .focus-layout-icon{display:block}
+body.light #focusGameToggle{color:#213c3c;background:rgba(255,252,240,.94);border-color:#bda063;box-shadow:0 8px 26px rgba(34,65,82,.19)}
+body.light #focusGameToggle:hover{background:#fff4d9}
+
+/* This class is additive: exiting it returns every existing presentation rule. */
+body.presentation.stage-focus .raffle-app{
+  width:100%!important;max-width:none!important;
+  height:100vh!important;height:100dvh!important;
+  padding:0!important;gap:0!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+}
+body.presentation.stage-focus .topbar{display:none!important}
+body.presentation.stage-focus #stage#stage#stage,
+body.presentation.stage-focus #stage#stage#stage.is-dual,
+body.presentation.stage-focus #stage#stage#stage.is-ball,
+body.presentation.stage-focus #stage#stage#stage.is-batch,
+body.presentation.stage-focus #stage#stage#stage.is-winners-wide,
+body.presentation.stage-focus #stage#stage#stage.unconfigured{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-template-areas:"arena"!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;gap:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.presentation.stage-focus #stage > .event-head,
+body.presentation.stage-focus #stage > .result-bar,
+body.presentation.stage-focus #stage > #roundSection,
+body.presentation.stage-focus #stage > .actions,
+body.presentation.stage-focus #stage > #status{display:none!important}
+body.presentation.stage-focus #stage#stage .arena-wrap{
+  grid-area:arena!important;display:block!important;
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  align-self:stretch!important;justify-self:stretch!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+body.presentation.stage-focus #focusGameToggle{position:absolute;top:12px;right:12px;z-index:180}
+/* Focus view is intentionally clean; the separate timer can be reopened from the normal fullscreen layout. */
+body.presentation.stage-focus #fullscreenChristmasTimer{display:none!important}
+body.presentation.stage-focus #stage .arena-tag{
+  top:12px;left:12px;font-size:11px;padding:7px 10px;border-radius:999px;
+  background:rgba(7,18,32,.72);color:#f7d795;backdrop-filter:blur(6px);
+}
+/* Winner reveal always takes precedence over the mode-switch button. */
+body.presentation #winnerSpotlight:not([hidden]){z-index:220000!important}
+body.presentation #winnerSpotlight:not([hidden]) ~ #focusGameToggle{pointer-events:none}
+@media(max-width:600px){
+  #focusGameToggle{top:8px;right:56px;min-width:0;min-height:39px;padding:8px 10px;gap:5px;font-size:10px}
+  #focusGameToggle svg{width:17px;height:17px}
+  body.presentation.stage-focus #focusGameToggle{top:8px;right:8px}
+  body.presentation.stage-focus #stage .arena-tag{top:8px;left:8px;font-size:9px;padding:5px 8px}
+}
+@media(max-width:360px){#focusGameToggle{font-size:9px;padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){#focusGameToggle{transition:none}}
+
+/* V37: quiet, translucent Focus Game control. Do not cover the performance. */
+#focusGameToggle{
+  min-width:115px;
+  min-height:40px;
+  padding:8px 12px;
+  color:rgba(255,247,225,.90);
+  background:rgba(7,24,40,.18);
+  border-color:rgba(255,224,160,.27);
+  box-shadow:none;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease;
+}
+#focusGameToggle:hover,
+#focusGameToggle:focus-visible{
+  color:#ffffff;
+  background:rgba(8,30,49,.80);
+  border-color:rgba(255,225,160,.78);
+  box-shadow:0 7px 20px rgba(0,0,0,.20),0 0 0 2px rgba(255,222,147,.16);
+}
+/* Once focused, this becomes a small, transparent icon instead of a large pill. */
+body.presentation.stage-focus #focusGameToggle{
+  top:12px;
+  right:12px;
+  width:42px;
+  height:42px;
+  min-width:42px;
+  min-height:42px;
+  padding:0;
+  gap:0;
+  border-radius:13px;
+  color:rgba(255,248,226,.91);
+  background:rgba(4,20,32,.12);
+  border-color:rgba(255,229,168,.23);
+  box-shadow:none;
+}
+body.presentation.stage-focus #focusGameToggle .focus-stage-label{display:none}
+body.presentation.stage-focus #focusGameToggle:hover,
+body.presentation.stage-focus #focusGameToggle:focus-visible{
+  background:rgba(7,27,45,.78);
+  color:#ffffff;
+  border-color:rgba(255,227,158,.76);
+  box-shadow:0 7px 18px rgba(0,0,0,.24),0 0 0 2px rgba(255,224,149,.17);
+}
+/* Light mode keeps the control readable without an opaque white rectangle. */
+body.light #focusGameToggle{
+  color:#254f52;
+  background:rgba(255,255,255,.20);
+  border-color:rgba(53,92,96,.28);
+  box-shadow:none;
+}
+body.light #focusGameToggle:hover,
+body.light #focusGameToggle:focus-visible{
+  background:rgba(255,255,250,.84);
+  border-color:rgba(66,104,109,.62);
+  box-shadow:0 6px 18px rgba(25,58,66,.15);
+}
+body.light.presentation.stage-focus #focusGameToggle{
+  color:#27595c;
+  background:rgba(255,255,255,.17);
+  border-color:rgba(40,91,93,.26);
+  box-shadow:none;
+}
+body.light.presentation.stage-focus #focusGameToggle:hover,
+body.light.presentation.stage-focus #focusGameToggle:focus-visible{
+  background:rgba(255,255,255,.85);
+  border-color:rgba(40,91,93,.62);
+  box-shadow:0 6px 18px rgba(25,58,66,.16);
+}
+@media(max-width:600px){
+  #focusGameToggle{min-width:0;min-height:38px;padding:7px 9px}
+  body.presentation.stage-focus #focusGameToggle{
+    top:8px;right:8px;
+    width:38px;height:38px;min-width:38px;min-height:38px;
+  }
+}
+@media(prefers-reduced-motion:reduce){#focusGameToggle{transition:none}}
