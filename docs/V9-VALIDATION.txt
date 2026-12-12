@@ -1,0 +1,32 @@
+EVENT LIVE V9 — VALIDATION NOTES
+
+Passed targeted checks
+- Manual draw lifecycle and six-winner rounds in every raffle game.
+- Three dual sequences with names, generated numbers and typed numeric entries.
+- First-side selection remains locked; only completed pairs consume prizes.
+- Pending session restore, undo, fresh reset, setup/session file acceptance
+  and corrupt-file rejection.
+- Actual Circle draw integration: no upfront pool selection; the saved result
+  is the physics survivor; one durable commit precedes the center reveal.
+- Physical collisions, solid wall reflection, rounded opening contacts,
+  whole-ball offscreen removal and chronological same-step eliminations.
+- Seeded results consistent across 30/60/120 fps time partitions.
+- Full 1,000- and 10,000-entry fields initialized and stepped without sampling.
+- Fifteen canvas renderer cases across five canvas sizes and 6/30/100 balls.
+- Fullscreen event handling, expanded-view fallback and Escape status reset.
+- Audio previews use one continuous stream while dragging volume controls.
+- Circle audio continues beyond its approximate target pace; winner audio
+  overlaps the outgoing fade; stop/close actions cancel playback.
+- Suspended/rejected/pending AudioContext fallback and late-resume cancellation.
+- JavaScript syntax, linked assets, duplicate HTML IDs and referenced elements.
+- Home, Bingo, Bingo sound, Firebase and QR files match the delivered V8 ZIP.
+
+Scope of evidence
+Canvas graphics were rendered with native canvas. State, DOM, Fullscreen API
+and audio lifecycle checks used test substitutes. Waveform files were checked
+for clipping and loop-boundary discontinuities. There was no real-browser
+layout/playback run and no physical-speaker listening test. These checks do
+not establish device-specific frame rates or identical audio playback across
+browsers. Large physics fields remain more demanding and visually dense.
+
+The application code and all local audio assets are included in this ZIP.

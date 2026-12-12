@@ -1,0 +1,78 @@
+EVENT LIVE V11 — VALIDATION NOTES
+
+Scope
+V11 replaces all Last Ball Standing audio with an original tonal sound set,
+adds the Bingo-style full-roster drum to raffle Ball Draw, enlarges result and
+winner typography, and confines announcements to the draw arena.
+
+Application QA: 23 groups passed
+- Full-roster mixer identities, selected chute ball and native rendering: 4.
+- Actual Ball Draw, center announcement and six manual winners: 3.
+- All three Dual orders and locked first selections: 3.
+- V10 setups/sessions and pending-Dual backup compatibility: 4.
+- Replacement Circle sound lifecycle through initialized app handlers: 5.
+- Main number, reveal number, winner number and overlay/source layout: 4.
+The audio lifecycle suite was rechecked after the final mode-aware setup hook.
+
+Additional focused checks
+- Bingo drum module: 13 cases, including 1/75/1,000/10,000 entries, names,
+  custom leading-zero numbers, duplicate names with distinct IDs, stable
+  repaint/resize, deterministic motion and continuous extraction boundaries.
+- Circle audio module: 13 core checks.
+- Circle readiness and cancellation: 5 cases.
+- Circle routing and cleanup: 8 cases.
+- Actual setup wrappers: 3 cases. Applying Circle to Wheel switches running
+  background music; cancelling a Circle draft preview restores committed Wheel
+  music; opening/closing setup with music stopped leaves it stopped.
+
+Specific evidence
+The supplied selected ID remains the same in the mixing drum, lower chute,
+center announcement, saved result and winner dock. A complete run of six
+separate manual draws produced no automatic seventh draw. The new renderer
+never chooses or replaces the selected winner.
+
+Native canvas output was inspected in desktop/mobile sizes and both themes.
+Explicit fitting fixtures produced 327px text for a large main selected number,
+61px text in a 96px winner face, and 278px text in a 480px reveal face. These are
+fixture measurements demonstrating removal of the old font caps, not claims
+about every browser's computed layout.
+
+The HTML places winnerSpotlight inside arenaWrap, with the winners dock outside.
+The final stylesheet provides the expanded winner rail, portrait tray and short
+landscape row. Browser-computed dimensions were not measured in a live browser.
+
+Audio evidence
+The old Circle noise asset was removed, and tested Circle routes do not load it
+or the generic winner stingers. The Circle score uses pitched partials with
+smooth attacks/releases, with no generated-noise layer. The exported WAVs match
+the runtime generator within half a 16-bit quantization step.
+
+All five new clips have no clipped samples. The loops wrap their note tails into
+the start, and sample/derivative checks found small join steps relative to their
+ordinary waveform changes. The draw and companion-music loops contain no long
+silent gap. Readiness checks cover delayed/rejected audio resume and cancellation
+before fallback. Collision cues do not restart the loop. Volume inputs extend
+one preview stream; draw and winner sources overlap during their crossfade.
+
+The separate 13.1-second sound preview uses production sources and gain levels
+at 85% effects, music/voice off, with arranged collision events followed by the
+completed-round cue. It is an offline demonstration, not microphone capture of a
+live race. Its peak is approximately -3.97 dBFS. Browser output processing and
+physical speakers can alter the heard result.
+
+Preservation and package checks
+- Original home, Bingo, Bingo sound, Firebase and QR source files match V10.
+- CirclePhysics and existing duck/line/Circle renderer code match V10, retaining
+  the fixed opening and ten-second clockwise ring rotation.
+- Existing Dual and backup modules match V10.
+- Sixteen other WAVs match V10; five new Circle WAVs replace circle-smooth.wav.
+- JavaScript syntax, 161 unique raffle IDs, 13 linked assets and referenced
+  elements passed the source audit. ZIP contents are byte-checked against the
+  prepared application directory.
+
+Limits
+Actual application code was exercised with accelerated frame timing, native
+canvas, and DOM/media/API substitutes. There was no real-browser viewport or
+native fullscreen run and no physical-speaker listening test. No subjective
+sound-quality or device-specific frame-rate guarantee is made. Large fields
+remain visually dense and more demanding than small event lists.

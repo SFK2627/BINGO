@@ -1,0 +1,80 @@
+EVENT LIVE V11 — AUDIO SOURCES
+
+Last Ball Standing: complete V11 sound replacement
+All Circle effects and optional background music are original pitched-tone
+compositions created for this app. No downloaded recording or sample pack is
+used. The previous circle-smooth.wav noise texture is removed from V11.
+
+circle-play.wav       10.00 s  Mallet/pluck rhythm and short warm bass notes
+circle-music.wav      20.00 s  Quieter companion mallet/bass background score
+circle-contact.wav    0.18 s  Soft pitched collision tap
+circle-win.wav        1.95 s  Individual-winner ascending mallet cue
+circle-round.wav      3.30 s  Completed-round mallet phrase and resolving chord
+
+The Circle score uses sine partials, smooth note attacks and tapered releases.
+It contains no noise, hiss, heartbeat, noisy sweep or sampled static. The
+ten-second play loop and twenty-second background loop wrap the final notes'
+tails into their beginnings, preserving the pitched waveform at the seam.
+The default play loop is generated once as an AudioBuffer by circleClipData()
+inside raffle-audio.js, then loops on the Web Audio clock for the actual race
+duration. Recurrence oscillators avoid repeated expensive trigonometry during
+initial preparation. The exported local WAVs use that exact production score
+without added dither or normalization. The only difference is 16-bit PCM
+quantization. Background music, winners and completion use the local WAVs.
+
+Readiness and local fallback
+If usable Web Audio is unavailable, Circle plays circle-play.wav as the local
+loop. A readiness check also falls back when resume remains suspended or is
+rejected. A closed preview or a new draw cancels this check; a late context
+resume cannot start an abandoned loop. All new Circle audio is fully local
+and works without a network request, including direct file:// use.
+
+Collision cues
+Physical collision events call the separate tonal contact cue; they never
+restart the play loop. The mixer accepts at most one contact every 180 ms
+and at most four concurrent contact voices. Strength controls the restrained
+tap level; a wall contact has a slightly lower pitch. Rate limiting keeps one
+clock across local-fallback/Web-Audio readiness changes. In Circle, preparing
+a contact creates only its tonal sample, not the other games' percussion.
+
+Transitions and controls
+On a successful Circle draw, the outgoing play loop fades for 240 ms while
+the Circle winner cue begins with a 120 ms fade-in. Background music ducks
+during draws/reveals. Explicit Stop, closing a preview, mode changes and new
+draws cancel the applicable old sources with short gain ramps. Effects and
+music retain separate live volume controls; repeated volume inputs extend a
+single preview instead of stacking sound clips. Music-off stops both possible
+music tracks. Stop All includes the new Circle tracks and voices. Original
+Bingo audio is separate and unchanged.
+
+Earlier local project audio (other raffle modes)
+spin-studio.wav, race-studio.wav, suspense-studio.wav, winner-studio.wav,
+fanfare-studio.wav and music-studio.wav are original V8 synthesized
+compositions. Their loop editions use the V9 200 ms overlap splice; these
+files are unchanged in V11. Other modes' wooden ticks and soft percussion
+remain synthesized in raffle-audio.js. Older -show/WAV files are retained
+for compatibility with the supplied package. The Circle path uses only the
+new Circle-specific score, contact, winner and completed-round cues.
+
+Original Bingo sound
+bingo-sound.js retains the original supplied Bingo rolling URL, reveal
+sequence and synthesized fallback. No new availability or license claim is
+made for that inherited remote recording. Circle does not depend on it.
+
+Optional inherited online wheel style
+https://sfxmint.com/sounds/prize-wheel-spin-13
+https://sfxmint.com/dl/prize-wheel-spin-13.mp3
+This optional V7 source was described by its provider as CC0. Availability,
+playback and licensing were not newly verified for V11. It streams only when
+explicitly selected and has a local fallback. Circle does not use this URL.
+
+Validation and preview
+All five new local WAVs are 44.1 kHz, 16-bit, mono, with no clipped samples.
+Numeric checks cover source matching, loop joins, headroom, high-frequency
+energy, readiness cancellation, volume previews and lifecycle cleanup.
+The supplied 13.1-second sound preview mixes the actual local Circle sources
+at 85% effects, music/voice off, including contact cues and the production
+240/120 ms draw-to-completion transition. Its collision events are arranged
+for demonstration, not recorded from a live physics race. Browser output
+processing may differ. No test or preview is a claim of physical speaker
+playback or subjective listening quality.

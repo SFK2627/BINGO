@@ -1,0 +1,127 @@
+/* V35 · Christmas-edged floating timer and backdrop. Isolated from raffle canvas. */
+@font-face{font-family:"ChristmasTimerSerif";src:url("fonts/Fraunces_700Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+.topbar-v20 .christmas-timer-tool{position:relative;color:#e4c684;border-color:color-mix(in srgb,#dfbb73 36%,var(--edge))}
+.topbar-v20 .christmas-timer-tool:hover,.topbar-v20 .christmas-timer-tool:focus-visible{color:#ffe5a2}
+.timer-header-remaining{position:absolute;bottom:-7px;right:-5px;min-width:37px;padding:2px 4px;border-radius:999px;background:#ac3446;color:#fff;font:800 9px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.03em;border:1px solid #edb4b7;box-shadow:0 4px 10px #0a101a77;pointer-events:none}
+.topbar-v20 .christmas-timer-tool.timer-finished{box-shadow:0 0 0 2px #f2cc70,inset 0 0 18px #ffd98a30}
+.topbar-v20 .christmas-timer-tool.timer-finished .timer-header-remaining{background:#b6323b;animation:xmas-final-pulse 1.6s ease-in-out infinite}
+@keyframes xmas-final-pulse{50%{filter:brightness(1.2)}}
+.xmas-timer[hidden],.timer-header-remaining[hidden],.fullscreen-xmas-timer-launch[hidden]{display:none!important}
+.xmas-timer{
+ --xt-forest:#173e32;--xt-pine:#204f3d;--xt-cream:#fff9e7;--xt-gold:#eecf85;--xt-red:#b83242;--xt-ink:#fff8e8;--xt-muted:#c7dfd0;
+ --timer-panel-width:min(640px,calc(100vw - 20px));
+ --ring-size:clamp(250px,38vh,350px);
+ position:fixed!important;z-index:210000!important;left:0;top:0;width:var(--timer-panel-width);max-height:calc(100dvh - 20px);overflow:hidden;isolation:isolate;
+ display:flex;flex-direction:column;gap:0;color:var(--xt-ink);text-align:center;
+ background:radial-gradient(ellipse at 50% 3%,#355b45 0,transparent 50%),linear-gradient(145deg,#143629 0%,#0e2a26 100%);
+ border:3px solid transparent;border-radius:26px;
+ background:radial-gradient(ellipse at 50% 3%,#355b45 0,transparent 50%) padding-box,linear-gradient(145deg,#143629,#0e2a26) padding-box,repeating-linear-gradient(135deg,#c03949 0px 12px,#fff5d1 12px 19px,#c4a15b 19px 26px,#237451 26px 39px,#fff5d1 39px 45px) border-box;
+ box-shadow:0 30px 90px #000b,0 0 0 4px #ca9e57,0 0 0 7px #214c38,0 0 44px #f6c46935,inset 0 2px 0 #ffe8a55a;
+ font:500 15px/1.25 ui-sans-serif,system-ui,"Segoe UI",sans-serif;backdrop-filter:blur(13px);
+}
+.xmas-timer *{box-sizing:border-box}
+.xmas-timer:before{content:"";position:absolute;inset:0 0 auto;height:8px;z-index:1;background:repeating-linear-gradient(110deg,#b43a43 0 15px,#f8d99b 15px 22px,#f7ebd3 22px 33px,#297149 33px 47px);pointer-events:none}
+.xmas-timer:after{content:"";position:absolute;inset:8px;border:1px solid #d4ad6570;border-radius:16px;pointer-events:none;z-index:1}
+.xmas-timer-decoration{pointer-events:none;position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:22px}
+.xmas-timer-decoration:after{content:"";position:absolute;inset:auto -20px -39px;height:110px;opacity:.26;background:radial-gradient(ellipse at 50% 100%,#fff3cf,transparent 72%)}
+.xmas-snowfall-flake{position:absolute;left:var(--snow-x);top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;border:1px solid #e6f5ff94;box-shadow:0 0 7px #c9f2ff80;opacity:.85;animation:xmas-timer-snow var(--snow-speed) linear var(--snow-delay) infinite}
+@keyframes xmas-timer-snow{0%{transform:translate3d(0,-10px,0);opacity:0}10%{opacity:.7}80%{opacity:.7}100%{transform:translate3d(28px,480px,0);opacity:0}}
+.xmas-timer-heading-row{display:flex;position:relative;z-index:2;align-items:center;gap:14px;text-align:left;padding:24px 22px 14px;cursor:grab;touch-action:none;user-select:none}
+.xmas-timer.dragging .xmas-timer-heading-row{cursor:grabbing}
+.xmas-timer-icon{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#b2353f,#8b2335);border:1px solid #ffe1a880;box-shadow:0 5px 14px #07180d88;color:#ffdc8e;font-size:28px}
+.xmas-timer-heading-copy{flex:1;min-width:0}
+.xmas-timer-eyebrow{font-size:9px!important;letter-spacing:.14em;font-weight:900!important;color:#f5da97!important;margin:0!important}
+.xmas-timer h2{font:700 clamp(24px,4.8vw,36px)/1.06 "ChristmasTimerSerif",Georgia,serif;letter-spacing:-.045em;margin:3px 0 0;color:var(--xt-ink)}
+.xmas-timer-close{flex:none;display:grid;place-items:center;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:14px!important;color:#fff!important;background:#8a3042!important;border:1px solid #ffddc688!important;font:400 29px/1 sans-serif!important;cursor:pointer}
+.xmas-timer-close:hover{background:#ae4050!important}
+.xmas-timer-main{position:relative;z-index:2;min-height:0;display:flex;flex-direction:column;padding:0 22px 22px;gap:14px}
+.xmas-countdown-stage{position:relative;display:flex;align-items:center;flex-direction:column;gap:10px;border-radius:22px;background:linear-gradient(180deg,#234e3e97,#123126bc);border:1px solid #d0ad6499;padding:16px 14px 14px;box-shadow:inset 0 1px #fff1bb22}
+.xmas-timer-subtitle{color:#f0d69c!important;font:800 12px/1.1 ui-sans-serif,system-ui,sans-serif!important;letter-spacing:.16em!important;margin:0!important}
+.xmas-ring{display:grid;place-items:center;flex:0 0 var(--ring-size);width:var(--ring-size);height:var(--ring-size);min-width:var(--ring-size);min-height:var(--ring-size);max-width:var(--ring-size);max-height:var(--ring-size);aspect-ratio:1/1;border-radius:50%;background:conic-gradient(#efcb7d var(--xmas-timer-progress),#ffffff20 0);box-shadow:0 0 0 3px #e9cc7750,0 12px 40px #0005,0 0 34px #ffdf9e25;padding:10px;transition:background .12s linear}
+.xmas-ring-center{height:100%;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:3px solid #b9965d;border-radius:50%;background:radial-gradient(ellipse at 33% 15%,#3b7057,#11352b 77%);gap:6px;overflow:hidden}
+#xmasTime{display:block;width:100%;padding:0 .12em;font:800 min(89px,calc(var(--ring-size) * .232))/1 ui-sans-serif,system-ui,"Segoe UI",sans-serif;letter-spacing:-.075em;color:#fff8dc;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;text-shadow:0 3px 18px #0009}
+.xmas-timer #xmasTime.is-long{font-size:min(68px,calc(var(--ring-size) * .19))}
+.xmas-timer-state{font:900 12px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em;color:#f0d28c}
+.xmas-timer-cheer{font:italic 700 15px/1.2 "ChristmasTimerSerif",Georgia,serif!important;color:#e8c988!important;margin:0!important}
+.xmas-timer-settings{display:grid;gap:12px;min-height:0}
+.xmas-timer-fields{display:flex;align-items:center;justify-content:center;gap:14px}
+.xmas-timer-fields label{display:grid;gap:5px;min-width:0;color:#f2dda8;font:800 11px/1.15 ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em}
+.xmas-timer-fields input{display:block;width:138px;min-height:54px;padding:8px 10px;border:1px solid #f0d49e96;border-radius:14px;background:#fffaf0;color:#213d33;text-align:center;font:900 26px/1.1 ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.xmas-timer-fields input:disabled{opacity:.63}
+.xmas-timer-colon{align-self:end;font-size:30px;color:#f0d28c;padding-bottom:10px}
+.xmas-timer-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.xmas-timer-presets button{min-height:38px;padding:7px 4px;border:1px solid #e5c8896b;border-radius:12px;background:#f8d99414;color:#fff4d5;font:800 12px/1.2 ui-sans-serif,system-ui,sans-serif}
+.xmas-timer-presets button:hover:not(:disabled){background:#f8d99437}
+.xmas-timer-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px}
+.xmas-timer-actions button{min-height:52px;padding:8px 6px;border-radius:14px;font:900 14px/1.1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em}
+.xmas-timer-start{color:#fff!important;background:linear-gradient(180deg,#dc4b50,#a42238)!important;border:1px solid #f4b2ad!important;box-shadow:0 6px 13px #56102366}
+.xmas-timer-pause{color:#203b31!important;background:linear-gradient(180deg,#ffe5ac,#dcbb6e)!important;border:1px solid #fff1ce!important}
+.xmas-timer-reset{color:#fff7e5!important;background:#1b523d!important;border:1px solid #b4a16e!important}
+.xmas-timer-actions button:disabled,.xmas-timer-presets button:disabled{opacity:.4;cursor:default}
+.xmas-timer-sound-label{display:flex;justify-content:center;gap:9px;align-items:center;font-size:13px;font-weight:750;color:#f2e3bd;cursor:pointer;user-select:none}
+.xmas-timer-sound-label input{accent-color:#d3a958;width:17px;height:17px;margin:0}
+.xmas-timer-message{color:#c8dfcb!important;text-align:center;font:600 12px/1.35 ui-sans-serif,system-ui,sans-serif!important;margin:0!important;min-height:16px}
+.xmas-timer.is-finished .xmas-ring{animation:xmas-timer-pulse 1.4s ease-in-out infinite;box-shadow:0 0 0 4px #f7d381,0 0 40px #f9d47980}
+.xmas-timer.is-finished .xmas-timer-state{color:#ffde9c}
+@keyframes xmas-timer-pulse{50%{filter:brightness(1.16)}}
+body.light .xmas-timer{--xt-ink:#214635;--xt-muted:#51775d;
+ background:radial-gradient(ellipse at 48% -10%,#fffaf0,transparent 67%) padding-box,linear-gradient(150deg,#fff9eb,#edf3e9) padding-box,repeating-linear-gradient(135deg,#be4351 0px 12px,#fff5d1 12px 19px,#d6ad65 19px 26px,#29774f 26px 39px,#fff5d1 39px 45px) border-box;
+ box-shadow:0 25px 64px #1a4b4773,0 0 0 4px #d4aa69,0 0 0 7px #edf2e4,inset 0 1px #fff}
+body.light .xmas-timer .xmas-timer-heading-copy h2{color:#224632}
+body.light .xmas-timer-eyebrow{color:#a14441!important}
+body.light .xmas-countdown-stage{background:linear-gradient(180deg,#ecf4e8,#fffaf0);border-color:#cdad76}
+body.light .xmas-timer-subtitle{color:#9b6142!important}
+body.light .xmas-ring-center{background:radial-gradient(circle at 30% 15%,#6d9870,#214a3a 78%)}
+body.light .xmas-timer-cheer{color:#a44248!important}
+body.light .xmas-timer-fields label{color:#355e4c}
+body.light .xmas-timer-colon{color:#9f653c}
+body.light .xmas-timer-presets button{background:#fffaf0;color:#2d5c44;border-color:#d1ac78}
+body.light .xmas-timer-presets button:hover:not(:disabled){background:#f0e4c3}
+body.light .xmas-timer-sound-label{color:#315943}
+body.light .xmas-timer-message{color:#476e57!important}
+.fullscreen-xmas-timer-launch{position:absolute;top:9px;right:12px;z-index:101;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid #cfb675;background:#123b32;color:#ffda87;font-size:24px;box-shadow:0 4px 14px #0006}
+#stage:fullscreen .xmas-timer{z-index:10000}
+@media(max-width:640px){.xmas-timer{--timer-panel-width:min(94vw,560px);--ring-size:clamp(210px,34vh,280px)}.xmas-timer-heading-row{padding:18px 15px 11px}.xmas-timer-main{padding:0 15px 16px}.xmas-timer h2{font-size:clamp(22px,5.8vw,30px)}.xmas-timer-icon{width:38px;height:38px;font-size:24px}.xmas-timer-fields{gap:10px}.xmas-timer-fields input{width:108px;min-height:48px;font-size:23px}.xmas-timer-actions{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:370px){.xmas-timer{--timer-panel-width:min(96vw,420px);--ring-size:clamp(190px,31vh,240px)}.xmas-timer-heading-row{gap:7px}.xmas-timer-icon{width:32px;height:32px}.xmas-timer h2{font-size:20px}.xmas-timer-close{width:32px;height:32px;min-width:32px;min-height:32px}.xmas-timer-main{gap:7px;padding:0 9px 10px}.xmas-timer-presets{gap:4px}.xmas-timer-actions{gap:4px}.xmas-timer-actions button{font-size:10px}}
+@media(max-height:660px){.xmas-timer{--ring-size:clamp(160px,30vh,205px)}.xmas-timer-heading-row{padding:15px 13px 5px}.xmas-timer-main{padding:0 12px 10px;gap:6px}.xmas-countdown-stage{padding:6px 6px 4px;gap:3px}.xmas-timer-settings{gap:7px}.xmas-timer-fields input{min-height:36px;font-size:18px}.xmas-timer-presets button{min-height:26px;padding:4px 2px}.xmas-timer-actions button{min-height:34px;padding:6px 4px}.xmas-timer-cheer{font-size:10px!important}.xmas-timer-message{font-size:10px!important}}
+@media(max-height:500px){.xmas-timer{--ring-size:clamp(106px,26vh,140px)}}
+@media(max-height:440px){.xmas-timer{--ring-size:96px}.xmas-timer-heading-row{padding-top:11px;padding-bottom:3px}.xmas-timer-main{padding-bottom:8px}.xmas-timer-subtitle,.xmas-timer-cheer{display:none}.xmas-countdown-stage{padding:5px}.xmas-timer-state{font-size:7px}#xmasTime{font-size:calc(var(--ring-size) * .205)}.xmas-timer-settings{gap:5px}.xmas-timer-fields input{min-height:29px;padding:4px;font-size:15px}.xmas-timer-presets button{min-height:24px}.xmas-timer-actions button{min-height:30px}}
+
+/* The blur is confined to the current document/fullscreen element, while the
+   timer itself remains floating, draggable and closable with X. */
+.xmas-timer-backdrop[hidden]{display:none!important}
+.xmas-timer-backdrop{
+ position:fixed!important;inset:0!important;z-index:209999!important;
+ pointer-events:none;
+ background:linear-gradient(135deg,rgba(3,15,20,.58),rgba(10,32,29,.39) 48%,rgba(31,10,17,.50));
+ -webkit-backdrop-filter:blur(11px) saturate(.70);
+ backdrop-filter:blur(11px) saturate(.70);
+}
+body.light .xmas-timer-backdrop{
+ background:linear-gradient(135deg,rgba(17,50,34,.24),rgba(66,39,27,.20));
+ -webkit-backdrop-filter:blur(12px) saturate(.80);
+ backdrop-filter:blur(12px) saturate(.80);
+}
+/* Holly sprigs are bundled SVG assets, shared with Monito/Monita. */
+.xmas-timer-decoration .xmas-timer-holly{
+ position:absolute;display:block;width:76px;height:46px;
+ background:url("assets/christmas/holly.svg") center/contain no-repeat;
+ opacity:.96;filter:drop-shadow(0 3px 5px rgba(0,0,0,.30));pointer-events:none;
+}
+.xmas-timer-decoration .xmas-timer-holly.holly-left{top:58px;left:-9px;transform:rotate(-24deg)}
+.xmas-timer-decoration .xmas-timer-holly.holly-right{top:58px;right:-9px;transform:scaleX(-1) rotate(-24deg)}
+.xmas-timer-decoration .xmas-timer-holly.holly-bottom-left{bottom:6px;left:-14px;transform:scale(.58) rotate(-18deg);opacity:.65}
+.xmas-timer-decoration .xmas-timer-holly.holly-bottom-right{bottom:6px;right:-14px;transform:scale(.58) scaleX(-1) rotate(-18deg);opacity:.65}
+/* Only glow/brightness changes: never scale the fixed-size circle. */
+.xmas-timer.is-urgent .xmas-ring{
+ animation:xmas-urgent-glow 1s ease-in-out infinite;
+}
+.xmas-timer.is-urgent .xmas-timer-state{color:#ffe6a0}
+@keyframes xmas-urgent-glow{
+ 50%{box-shadow:0 0 0 4px #ffdb87,0 0 32px #ee7a6099,0 0 55px #ffd37a70;filter:brightness(1.1)}
+}
+@media(max-width:400px){
+ .xmas-timer-decoration .xmas-timer-holly{width:56px;height:34px}
+ .xmas-timer-decoration .xmas-timer-holly.holly-left,.xmas-timer-decoration .xmas-timer-holly.holly-right{top:53px}
+}
+@media(prefers-reduced-motion:reduce){.xmas-snowfall-flake,.xmas-timer.is-urgent .xmas-ring,.xmas-timer.is-finished .xmas-ring,.topbar-v20 .christmas-timer-tool.timer-finished .timer-header-remaining{animation:none!important}}

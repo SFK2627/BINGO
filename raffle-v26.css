@@ -1,0 +1,90 @@
+/* V26: the dramatic, single-person winner reveal is independent from the
+   auto-sized round gallery. The V25 1–10 winners tray stays untouched. */
+#winnerSpotlight[data-kind="winner"] .spotlight-card,
+#winnerSpotlight[data-kind="selection"] .spotlight-card:has(#spotlightVisual[data-count="1"]) {
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  backdrop-filter:none!important;
+  border-radius:0!important;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-card::before,
+#winnerSpotlight[data-kind="winner"] .spotlight-card::after {display:none!important;}
+#winnerSpotlight[data-kind="winner"] {
+  background:radial-gradient(ellipse at 50% 42%,rgba(21,47,85,.87),rgba(4,13,29,.96) 72%);
+}
+body.light #winnerSpotlight[data-kind="winner"] {
+  background:radial-gradient(ellipse at 50% 42%,rgba(242,248,255,.94),rgba(214,227,247,.97) 76%);
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-entry {
+  display:block!important;
+  position:absolute;
+  margin:0!important;
+  overflow:visible!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .winner-art {
+  position:relative;
+  display:block!important;
+  flex:none!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  aspect-ratio:10/9!important;
+  overflow:visible!important;
+  border-radius:0!important;
+  filter:drop-shadow(0 20px 28px rgba(0,0,0,.24));
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .winner-art canvas{
+  width:100%;height:100%;display:block;object-fit:contain;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-entry figcaption {
+  color:#f9d88b;
+  font-family:var(--studio-ui,system-ui,sans-serif);
+  font-weight:850;
+  letter-spacing:.02em;
+  text-shadow:0 3px 18px rgba(0,0,0,.28);
+}
+body.light #winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-entry figcaption {color:#334967;text-shadow:none;}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-person {font-weight:950;letter-spacing:-.025em;}
+#winnerSpotlight[data-kind="winner"] #spotlightKicker {font-size:clamp(13px,1.4vw,23px);text-shadow:0 4px 16px rgba(0,0,0,.26);}
+#winnerSpotlight[data-kind="winner"] #spotlightContinue {background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;}
+body.light #winnerSpotlight[data-kind="winner"] #spotlightContinue {background:rgba(255,255,255,.8);border-color:#b6c9e4;color:#263c59;}
+@media(max-width:560px){
+ #winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .winner-art {filter:drop-shadow(0 12px 17px rgba(0,0,0,.21));}
+ #winnerSpotlight[data-kind="winner"] #spotlightKicker {font-size:12px;}
+}
+
+
+/* V27: safer single-winner reveal fit and numeric caption cleanup. */
+#winnerSpotlight[data-kind="winner"] .spotlight-card{
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"]{
+  position:relative;
+  width:100%;
+  height:100%;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-entry{
+  transform:none!important;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-entry[data-hide-name="true"] figcaption{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-entry[data-hide-name="true"] .spotlight-role{
+  display:block;
+  width:100%;
+  text-align:center;
+  font-size:clamp(15px,1.55vw,24px);
+  letter-spacing:.16em;
+}
+#winnerSpotlight[data-kind="winner"] .spotlight-visual[data-count="1"] .spotlight-entry[data-hide-name="true"] .spotlight-person{
+  display:none!important;
+}

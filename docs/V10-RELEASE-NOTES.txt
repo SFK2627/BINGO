@@ -1,0 +1,159 @@
+EVENT LIVE V10 — RAFFLE STUDIO + BINGO
+======================================
+
+START HERE
+1. Extract the entire ZIP into a new folder.
+2. Keep the HTML, CSS, JavaScript and audio folder together.
+3. Open index.html and choose Raffle or Play Bingo.
+4. In Raffle, open Setup to enter your event, entries and winner targets.
+   Type/paste names directly, generate numbers or load saved files.
+5. Choose your game under Draw rules. Open Audio to preview the sound controls.
+
+No npm installation or build step is required. For an existing hosted copy,
+upload the whole extracted folder so every new script and sound is included.
+To move an existing event, use Files > Save session in the old app, then
+Files > Load file in V10. A different folder/browser/origin may have separate
+browser storage. Existing V7, V8 and V9 raffle setup/session files are supported.
+
+V10 CORRECTION — CONSTANT OPENING, ROTATING RING
+
+The outer circular line is one rigid ring with one fixed-size opening, matching
+the supplied video reference. The entire ring and both opening endpoints rotate
+clockwise together, one turn per ten seconds. The opening never widens and the
+ring never dissolves or disappears to force the game to finish.
+
+The previous V9 widening behavior has been removed. The final two balls keep
+playing under the same physical rules. No timer removes or chooses either ball.
+
+CURRENT FEATURES
+
+LAST BALL STANDING
+- This replaces the earlier scripted Circle Survival animation with a physical
+  simulation. Balls collide with each other, bounce off the solid ring and
+  interact with the rounded ends of its rotating opening.
+- The actual last ball inside determines the winner. The app does not select
+  that winner before the simulation, steer individual balls toward the gap,
+  or eliminate a ball just because a timer expires.
+- Every eligible entry is included, up to the existing 10,000-entry limit.
+  Initial placement is shuffled and motion starts from a fresh random seed.
+- Escaped balls retain their opacity and momentum. A ball is removed only
+  after its entire disc leaves the canvas. The survivor stays at its actual
+  winning position while the other balls finish moving offscreen.
+- Last Ball Standing shows Finish condition: Last ball inside wins. It has no
+  animation-duration countdown. Natural completion can take longer than other
+  modes, including when only two balls remain. The opening stays fixed at all
+  times. Other modes retain their animation-duration setting.
+- Very large fields can take longer and require more processing.
+- The result is saved when the actual survivor is known. Once departing balls
+  clear the screen, the winner appears large in the center, then in the dock.
+- Fixed simulation steps keep the same seed consistent across frame timing.
+  This does not constitute certification of equal probabilities for a physical
+  game. The other raffle modes retain random selection from the full pool.
+
+CLEARER DUAL RAFFLE
+- Separate large panels identify NAME (or NUMBER) and PRIZE.
+- Choose Name/Number first, Prize first, or both together in Setup.
+- The main button states exactly what it draws: DRAW NAME, DRAW NUMBER,
+  DRAW PRIZE, DRAW NAME + PRIZE, or DRAW NUMBER + PRIZE.
+- A sequential draw locks the first selection in its panel. The second side
+  is marked NEXT DRAW. One more manual click completes the pair.
+- Only a complete participant/prize pair consumes a prize and counts as a
+  winner. Pending selections are included in session saves and reloads.
+- The first selected side and the completed pair get a central reveal.
+  Both selected values also remain visible in the panels after the pair.
+- Long selected values wrap and fit the available panel space. Winner details
+  and History retain the full values.
+
+LARGER PRESENTATION VIEW
+- Full screen uses a dedicated layout with a larger arena, a slim event title,
+  and a compact winners dock on the right in wide viewports.
+- On narrow portrait viewports the dock moves below the arena.
+- Six winner slots stay available per dock page. Full screen keeps the draw,
+  undo and next-round controls accessible.
+- If native fullscreen is unavailable, the button uses an expanded in-window
+  layout. Press it again or Escape to return.
+- Resizing repaints the existing scene; it does not start another draw.
+
+SMOOTHER SOUND
+- Last Ball Standing uses a continuous sound bed for the actual simulation
+  duration, with restrained collision cues. There is no fixed-duration cutoff.
+- Its Web Audio loop has a bundled local WAV fallback if the audio context
+  cannot start. Cancellation guards prevent delayed or duplicated playback.
+- The local spin, race, suspense and music loops have smoothed boundaries.
+- Winner audio starts during a brief fade of the outgoing draw sound.
+- Moving a volume slider adjusts and extends the current preview instead of
+  restarting the sound on every movement. Closing Audio or pressing Stop ends it.
+- Original Bingo remains available. Bingo Ball retains the supplied Bingo
+  sound module. Its original recording needs internet, with the existing local
+  synthesized fallback. The default local cues work offline.
+- Effects volume, music volume and voice remain separate controls. Voice uses
+  the device's available speech engine. Audio begins after a user action.
+  See audio/SOURCES.txt for sound provenance and fallback details.
+
+MANUAL DRAW AND ROUNDS
+Click Draw once, watch the game and center announcement, then see the result
+in the winners dock. Show in winners skips the remaining announcement hold.
+The app never starts the next manual draw by itself.
+
+Winners per round controls each group. Overall target controls the event.
+For example, round size 6 and target 30 gives five groups of six. Completed
+rounds stay visible until Start next round. Auto round remains optional and
+only completes the current group. Rounds above six use pages of six in the
+dock; all results remain in History.
+
+In Dual Raffle, the prize inventory sets the overall target. Draws stop when
+all prizes are awarded. A pending first selection has not awarded a prize yet.
+
+PARTICIPANTS AND SAVED DATA
+- Setup edits preserve past winners. Already-awarded entries must remain in
+  the participant/prize lists. New raffle starts with an empty event and shows
+  a centered, app-styled confirmation before clearing an existing session.
+- Files > Save setup: reusable event, participants, prizes and draw rules.
+- Files > Save session: setup plus winners, remaining entries and current round.
+- Setup > Save/Load entries: plain text, one entry per line.
+- Saved presets are stored in the current browser. Export JSON to transfer
+  to another browser, computer or location. Exported files and saved presets
+  remain available after New raffle.
+
+OTHER GAMES AND READABILITY
+Duck Race retains a permanent lane and label for every entry in All ducks.
+Close-up manually pages the same race with larger lanes. Changing the view
+does not change the eligible entries or the result. No automatic leader-only
+label switching is used. Line Elimination retains its rope/card presentation.
+
+The main view is constrained to the viewport; long Setup and History content
+scrolls inside dialogs. Hundreds or thousands of labels cannot all stay large
+on one small screen. Duck Close-up helps with this. Last Ball Standing includes
+the full field, so very large fields use small ball markers and can run more
+slowly. Full names/numbers remain in the announcement and winner details.
+
+Very long moving labels may be shortened. Line scenes feature up to 24 entries
+while the full pool participates in the draw. Wheel slice labels are omitted
+above 160 entries; the full pool remains eligible. A large pool should be tried
+on the actual event device before presenting.
+
+BINGO AND EARLIER NOTES
+The existing home page, Bingo app, Firebase configuration and QR files are
+preserved from V9. Multiplayer Bingo still uses the original Firebase/HTTPS
+setup. Earlier setup notes remain in docs/PREVIOUS-SETUP-NOTES.txt.
+docs/V8-RELEASE-NOTES.txt and docs/V9-RELEASE-NOTES.txt are historical notes.
+docs/V9-VALIDATION.txt records the earlier build; V10 checks are documented
+in docs/V10-VALIDATION.txt.
+
+VALIDATION APPROACH
+Checked JavaScript syntax, HTML IDs, linked assets and preserved Bingo files.
+Targeted state tests cover six-winner manual rounds, all dual sequences,
+pending restores, pair consumption, undo, reset confirmations and file loads.
+A test of the actual draw/physics integration verifies that the saved result
+equals the simulated survivor and is committed only once before presentation.
+
+Independent physics cases cover collisions, solid walls, rotating gap contacts,
+chronological exits, fully-offscreen removal and seeded frame-rate consistency.
+Canvas render checks cover several sizes, including small portrait and short
+landscape canvases. Audio waveform and lifecycle checks cover loop boundaries,
+preview continuity, crossfades, cancellation and suspended-context fallback.
+
+These checks use native canvas rendering and DOM/media/API test substitutes.
+They do not establish real-browser responsive layout, actual speaker quality
+or a guaranteed device frame rate. A real-browser playback/layout run was not
+available in this build environment.

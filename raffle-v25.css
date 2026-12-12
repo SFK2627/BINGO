@@ -1,0 +1,260 @@
+/* EVENT LIVE V25 — Adaptive winners gallery; only layout/presentation changes.
+   The original winner-art canvas (ball, duck, rope or wheel color) is retained. */
+#roundSection.is-auto-fit{
+  min-width:0;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;
+  gap:0;
+}
+#roundSection.is-auto-fit .round-head{flex:none;margin:0 0 6px;}
+#stage #roundSection.is-auto-fit #roundBalls,
+body.presentation #stage #roundSection.is-auto-fit #roundBalls,
+#stage.is-batch #roundSection.is-auto-fit #roundBalls,
+#stage.is-dual #roundSection.is-auto-fit #roundBalls{
+  display:grid!important;
+  grid-template-columns:repeat(var(--winner-cols,3),minmax(0,1fr))!important;
+  grid-template-rows:repeat(var(--winner-rows,2),minmax(0,1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;
+  align-items:stretch;align-content:stretch;justify-items:stretch;
+  gap:var(--winner-gap,6px)!important;
+  width:100%;min-height:0;flex:1;overflow:hidden;
+}
+#stage #roundSection.is-auto-fit .winner,
+body.presentation #stage #roundSection.is-auto-fit .winner,
+#stage.is-batch #roundSection.is-auto-fit .winner{
+  display:flex!important;flex-direction:column!important;
+  align-items:center;justify-content:center;
+  text-align:center!important;
+  width:100%;height:100%;min-height:0;min-width:0;
+  padding:2px 3px!important;
+  gap:2px!important;border-radius:13px;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 33%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 72%);
+  box-shadow:none;
+}
+#stage #roundSection.is-auto-fit .winner.filled{
+  background:radial-gradient(ellipse at 50% 27%,rgba(255,255,255,.075),transparent 72%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--edge) 45%,transparent);
+}
+body.light #stage #roundSection.is-auto-fit .winner.filled{
+  background:radial-gradient(ellipse at 50% 26%,rgba(255,255,255,.9),transparent 73%);
+}
+#stage #roundSection.is-auto-fit .winner.empty{opacity:.63;}
+#stage #roundSection.is-auto-fit .winner .winner-art,
+body.presentation #stage #roundSection.is-auto-fit .winner .winner-art,
+body.presentation #stage.is-batch #roundSection.is-auto-fit .winner .winner-art,
+#stage.is-batch #roundSection.is-auto-fit .winner .winner-art,
+#stage.is-dual #roundSection.is-auto-fit .winner .winner-art{
+  flex:none;display:block!important;
+  grid-column:auto!important;grid-row:auto!important;
+  width:min(100%,var(--winner-art-size,110px))!important;
+  height:auto!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;aspect-ratio:10 / 9!important;
+  place-self:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.14));
+}
+#stage #roundSection.is-auto-fit .winner-art canvas{display:block;width:100%;height:100%;object-fit:contain;}
+#stage #roundSection.is-auto-fit .winner .name,
+body.presentation #stage #roundSection.is-auto-fit .winner .name,
+#stage.is-batch #roundSection.is-auto-fit .winner .name{
+  display:block!important;grid-column:auto!important;grid-row:auto!important;
+  width:100%;min-width:0;
+  color:var(--ink);font-family:var(--studio-ui,system-ui);
+  font-size:var(--winner-label-size,15px)!important;font-weight:850;
+  line-height:1.12!important;text-align:center!important;
+  white-space:normal!important;overflow-wrap:anywhere;
+  overflow:hidden!important;text-overflow:ellipsis;
+  max-height:2.28em!important;min-height:0;
+  -webkit-line-clamp:unset!important;
+}
+#stage #roundSection.is-auto-fit .winner .prize,
+#stage #roundSection.is-auto-fit .winner .finish-rank,
+body.presentation #stage #roundSection.is-auto-fit .winner .prize{
+  display:block;grid-column:auto!important;grid-row:auto!important;
+  color:var(--accent);font-size:clamp(9px,calc(var(--winner-label-size,15px) * .77),15px)!important;
+  font-weight:800;line-height:1.12!important;text-align:center!important;
+  max-height:2.25em;max-width:100%;overflow:hidden;
+  overflow-wrap:anywhere;
+}
+#stage #roundSection.is-auto-fit .winner .prize{color:var(--ink);}
+#stage #roundSection.is-auto-fit .round-empty{align-self:center;}
+
+/* A wide stage needs a genuine gallery, rather than ten tiny sidebar tiles. */
+@media(min-width:985px) and (min-height:620px){
+  body:not(.presentation) #stage.is-winners-wide:not(.is-batch):not(.is-ball):not(.is-dual){
+    grid-template-columns:minmax(0,1fr) clamp(265px,23vw,365px)!important;
+    grid-template-rows:auto minmax(0,1fr) auto auto auto!important;
+    grid-template-areas:
+      "head head"
+      "arena result"
+      "arena actions"
+      "round round"
+      "status status"!important;
+    gap:8px 13px;
+  }
+  body:not(.presentation) #stage.is-winners-wide:not(.is-batch):not(.is-ball):not(.is-dual) #roundSection{
+    height:clamp(205px,29dvh,282px);
+  }
+}
+/* Ball, dual, duck and survival already use the full-width winners dock. */
+#stage.is-winners-wide.is-ball #roundSection,
+#stage.is-winners-wide.is-dual #roundSection,
+#stage.is-winners-wide.is-batch #roundSection{
+  height:clamp(205px,29dvh,276px);min-height:0;max-height:none;
+}
+/* For 1-6 winners, give the already-available dock enough height to grow art. */
+#stage.is-ball #roundSection.is-auto-fit,
+#stage.is-dual #roundSection.is-auto-fit,
+#stage.is-batch #roundSection.is-auto-fit{height:clamp(150px,22dvh,245px);}
+#stage.is-winners-wide #roundSection.is-auto-fit{height:clamp(205px,29dvh,276px);}
+/* In fullscreen the gallery uses the bottom of the presentation, not a narrow sidebar. */
+body.presentation #stage.is-winners-wide,
+body.presentation #stage.is-winners-wide.is-ball,
+body.presentation #stage.is-winners-wide.is-dual,
+body.presentation #stage.is-winners-wide.is-batch{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) auto auto auto!important;
+  grid-template-areas:"arena" "round" "actions" "status"!important;
+}
+body.presentation #stage.is-winners-wide #roundSection.is-auto-fit{
+  height:clamp(190px,31dvh,310px);max-height:none;
+  padding:8px 12px;
+}
+/* Small portrait screens: 10 still fit without page turns; maximize art per cell. */
+@media(max-width:984px){
+  #stage #roundSection.is-auto-fit{height:clamp(120px,22dvh,216px);max-height:none;}
+  #stage.is-winners-wide #roundSection.is-auto-fit{height:clamp(164px,27dvh,265px);}
+  body.presentation #stage.is-winners-wide #roundSection.is-auto-fit{height:clamp(150px,29dvh,260px);}
+  #stage #roundSection.is-auto-fit{padding:6px 8px;}
+}
+@media(max-width:450px){
+  #stage #roundSection.is-auto-fit{padding:4px 5px;}
+  #roundSection.is-auto-fit .round-head{margin-bottom:3px;}
+  #stage #roundSection.is-auto-fit .winner{padding:0 1px!important;gap:0!important;border-radius:6px;}
+  #stage #roundSection.is-auto-fit .winner .name{font-size:var(--winner-label-size,11px)!important;line-height:1.06!important;}
+}
+@media(max-height:560px){
+  #stage #roundSection.is-auto-fit,
+  #stage.is-winners-wide #roundSection.is-auto-fit,
+  body.presentation #stage.is-winners-wide #roundSection.is-auto-fit{
+    height:clamp(102px,24dvh,160px);padding:3px 5px;
+  }
+  #stage #roundSection.is-auto-fit .winner .name{line-height:1.03!important;max-height:2.1em!important;}
+}
+/* V25 refinement: use the actual right-sidebar row for 1–6. The old V24
+   169px height cap was the source of postage-stamp artwork. */
+@media (min-width:985px) and (min-height:620px){
+  body:not(.presentation) #stage:not(.is-winners-wide) #roundSection.is-auto-fit{
+    height:100%!important;max-height:none!important;align-self:stretch;
+  }
+  /* All six game types move 7–10 awards to a broad dock, never a 320px sidebar. */
+  body:not(.presentation) #stage.is-winners-wide,
+  body:not(.presentation) #stage.is-winners-wide.is-ball,
+  body:not(.presentation) #stage.is-winners-wide.is-dual,
+  body:not(.presentation) #stage.is-winners-wide.is-batch{
+    grid-template-columns:minmax(0,1fr) clamp(265px,23vw,365px)!important;
+    grid-template-rows:auto minmax(0,1fr) auto auto auto!important;
+    grid-template-areas:"head head" "arena result" "arena actions" "round round" "status status"!important;
+    gap:9px 13px;
+  }
+  body:not(.presentation) #stage.is-winners-wide.is-ball,
+  body:not(.presentation) #stage.is-winners-wide.is-dual,
+  body:not(.presentation) #stage.is-winners-wide.is-batch{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"head" "arena" "round" "actions" "status"!important;
+    gap:8px;
+  }
+  body:not(.presentation) #stage.is-winners-wide #roundSection.is-auto-fit{
+    grid-area:round;
+    height:clamp(220px,34dvh,314px)!important;
+    max-height:none!important;
+  }
+  body:not(.presentation) #stage.is-winners-wide .actions{
+    grid-area:actions;
+  }
+}
+@media (max-width:984px) and (min-height:660px){
+  #stage #roundSection.is-auto-fit:not(.is-ten){height:clamp(165px,24dvh,220px);}
+  #stage #roundSection.is-auto-fit[data-winner-count="3"]{height:clamp(180px,26dvh,238px);}
+  #stage #roundSection.is-auto-fit[data-winner-count="4"],
+  #stage #roundSection.is-auto-fit[data-winner-count="5"],
+  #stage #roundSection.is-auto-fit[data-winner-count="6"]{height:clamp(210px,30dvh,266px);}
+  #stage.is-winners-wide #roundSection.is-auto-fit{height:clamp(223px,32dvh,300px);}
+}
+/* Final V25 composition: a wider, full-height winners gallery *beside* the
+   live canvas. This keeps the machine and winners large simultaneously. */
+@media(min-width:985px) and (min-height:620px){
+  body:not(.presentation) #stage:not(.unconfigured),
+  body:not(.presentation) #stage.is-batch,
+  body:not(.presentation) #stage.is-ball,
+  body:not(.presentation) #stage.is-dual,
+  body:not(.presentation) #stage.is-winners-wide{
+    grid-template-columns:minmax(0,1fr) clamp(425px,35vw,560px)!important;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto!important;
+    grid-template-areas:"head head" "arena result" "arena round" "actions round" "status status"!important;
+    gap:9px 12px;
+  }
+  body:not(.presentation) #stage.is-batch,
+  body:not(.presentation) #stage.is-ball,
+  body:not(.presentation) #stage.is-dual{
+    grid-template-rows:auto minmax(0,1fr) auto auto!important;
+    grid-template-areas:"head head" "arena round" "actions round" "status status"!important;
+  }
+  body:not(.presentation) #stage #roundSection.is-auto-fit,
+  body:not(.presentation) #stage.is-winners-wide #roundSection.is-auto-fit{
+    height:100%!important;min-height:0;max-height:none!important;
+    align-self:stretch;grid-area:round;
+    padding:12px 13px;
+  }
+}
+@media(min-width:985px) and (max-height:619px){
+  body:not(.presentation) #stage #roundSection.is-auto-fit{height:100%!important;}
+}
+/* Fullscreen uses the same large right column rather than a skinny 200px strip. */
+@media(min-width:985px){
+  body.presentation #stage:not(.unconfigured),
+  body.presentation #stage.is-winners-wide,
+  body.presentation #stage.is-winners-wide.is-batch,
+  body.presentation #stage.is-winners-wide.is-ball,
+  body.presentation #stage.is-winners-wide.is-dual{
+    grid-template-columns:minmax(0,1fr) clamp(425px,35vw,560px)!important;
+    grid-template-rows:minmax(0,1fr) auto auto!important;
+    grid-template-areas:"arena round" "actions round" "status status"!important;
+  }
+  body.presentation #stage #roundSection.is-auto-fit,
+  body.presentation #stage.is-winners-wide #roundSection.is-auto-fit{
+    height:100%!important;min-height:0;max-height:none!important;
+    grid-area:round;padding:12px 13px;
+  }
+}
+/* Specificity shield against legacy !important single-column stage rules. */
+@media(min-width:985px) and (min-height:620px){
+  body:not(.presentation) #stage#stage#stage:not(.unconfigured){
+    grid-template-columns:minmax(0,1fr) clamp(425px,35vw,560px)!important;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto!important;
+    grid-template-areas:"head head" "arena result" "arena round" "actions round" "status status"!important;
+    gap:9px 12px;
+  }
+  body:not(.presentation) #stage#stage#stage.is-batch,
+  body:not(.presentation) #stage#stage#stage.is-ball,
+  body:not(.presentation) #stage#stage#stage.is-dual{
+    grid-template-columns:minmax(0,1fr) clamp(425px,35vw,560px)!important;
+    grid-template-rows:auto minmax(0,1fr) auto auto!important;
+    grid-template-areas:"head head" "arena round" "actions round" "status status"!important;
+  }
+}
+@media(min-width:985px){
+  body.presentation #stage#stage#stage:not(.unconfigured){
+    grid-template-columns:minmax(0,1fr) clamp(425px,35vw,560px)!important;
+    grid-template-rows:minmax(0,1fr) auto auto!important;
+    grid-template-areas:"arena round" "actions round" "status status"!important;
+  }
+}
+/* Four mobile winners get two substantial rows, not four tiny columns. */
+@media(max-width:984px) and (min-height:660px){
+  #stage #roundSection.is-auto-fit[data-winner-count="4"]{
+    height:clamp(265px,36dvh,318px)!important;
+  }
+  #stage #roundSection.is-auto-fit[data-winner-count="3"]{
+    height:clamp(218px,30dvh,282px)!important;
+  }
+}

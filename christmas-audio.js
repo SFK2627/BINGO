@@ -7,6 +7,13 @@
   const DEFAULTS = { volume: 70, sfx: true, music: true, musicVolume: 25 };
   const LENGTHS = { music: 24, draw: 6, rise: 1.35, reveal: 2.8, complete: 4.5 };
   const EFFECTS = ['draw', 'rise', 'reveal', 'complete'];
+  // These URLs are streams, not WebAudio buffers. Play directly in an HTMLAudioElement.
+  // Do not set crossOrigin: remote MP3 playback does not require CORS, but the
+  // crossOrigin=anonymous setting from V27 prevented playback on some hosts.
+  const EXTERNAL_SOURCES = Object.freeze({
+    music: 'https://audio.jukehost.co.uk/01a26817-6ca7-71ef-ab83-37db14a29959',
+    highlight: 'https://audio.jukehost.co.uk/01a26817-6f93-72e6-aa79-55fe711ba8ac'
+  });
   const records = new Map(), buffers = new Map(), rawScores = new Map(), voices = new Set(), mediaRamps = new WeakMap();
   let preparationStarted = false, preparationState = 'idle', preparationWorker = null, workerURL = '';
   let settings = { ...DEFAULTS }, context = null, onStatus = null;
@@ -14,7 +21,10 @@
   let previewKind = '', previewTimer = 0, previewOwnMusic = false;
   let musicWanted = false, musicDuck = 1, stoppedUntilGesture = false;
   const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, Number(value) || 0));
-  const report = message => { if (typeof onStatus === 'function') onStatus(message); };
+  const report = message => {
+    if (typeof onStatus === 'function') onStatus(message);
+    try { window.dispatchEvent(new CustomEvent('christmas-audio-status', { detail: { message } })); } catch {}
+  };
 
   // A newly composed 6/8 Christmas miniature: melodic celesta, occasional
   // higher bells, voiced string chords and short plucked bass/arpeggios.
@@ -89,16 +99,15 @@
         if (bar % 4 === 0) note(at, 86, .045, 2.25, 'bell', .38);
       });
     } else if (kind === 'draw') {
-      const chords = [[62, 66, 69], [59, 62, 66], [59, 62, 67], [57, 61, 64]];
-      chords.forEach((chord, bar) => {
-        const at = bar * 1.5;
-        strings(at, chord, .027, 1.85);
-        note(at, [38, 47, 43, 45][bar], .15, .76, 'bass', 0);
-        [0, 1, 2, 3, 4, 5].forEach((step, i) => {
-          note(at + step * .25, chord[[0, 1, 2, 1, 2, 1][i]] + 12, .18 + (i === 3 ? .035 : 0), 1.12, 'celesta', i % 2 ? .23 : -.23);
-          if (i % 3 === 0) note(at + step * .25, chord[0], .09, .5, 'pluck', -.1);
-        });
-      });
+      // Soft, non-cadential Christmas shimmer. Deliberately NOT a reveal
+      // melody; only the standalone reveal cue celebrates the winner.
+      const steps = [78, 81, 76, 79, 83, 78, 81, 76, 79, 83, 78, 81];
+      for(let i=0;i<steps.length;i++) {
+        const at=i*.5;
+        note(at,steps[i],.10,.49,'celesta', i%2 ? .33 : -.33);
+        note(at+.18,[74,76,71,73][i%4],.044,.24,'pluck', i%2 ? -.28 : .28);
+      }
+      [0.74,2.24,3.74,5.24].forEach((at,i)=> note(at,[86,88,85,86][i],.032,.35,'bell', i%2 ? .5 : -.5));
     } else if (kind === 'rise') {
       [74, 76, 78, 79, 81, 83, 85].forEach((midi, i) => note(.025 + i * .105, midi, .17 + i * .012, .60, 'celesta', -.3 + i * .1));
       note(.54, 81, .10, .70, 'bell', .2);
@@ -200,7 +209,11 @@
     buffers.set(kind, audio); return audio;
   }
   function record(kind) {
-    if (!records.has(kind)) records.set(kind, { kind, group: kind === 'music' ? 'music' : 'effects', active: false, token: 0, level: 1, starts: 0, voice: null, audio: null, fallbackTimer: 0, backend: '' });
+    if (!records.has(kind)) records.set(kind, {
+      kind, group: kind === 'music' || kind === 'highlight' ? 'music' : 'effects',
+      active: false, token: 0, level: 1, starts: 0, voice: null, audio: null,
+      fallbackTimer: 0, backend: '', failedExternal: false
+    });
     return records.get(kind);
   }
   function volume(r) {
@@ -262,25 +275,66 @@
   function mediaStart(r, token, loop, fade) {
     if (token !== r.token || !r.active) return;
     r.backend = 'media';
-    if (!r.audio) { r.audio = new Audio(`audio/christmas-${r.kind}.wav`); r.audio.preload = 'auto'; }
+    if (!r.audio) { r.audio = new Audio(); r.audio.preload = 'auto'; }
     const audio = r.audio;
+    const external = EXTERNAL_SOURCES[r.kind] || '';
+    const custom = !!external && !r.failedExternal;
+    const source = custom ? external : `audio/christmas-${r.kind === 'highlight' ? 'music' : r.kind}.wav`;
+    clearTimeout(r.fallbackTimer); r.fallbackTimer = 0;
     audio.pause(); try { audio.currentTime = 0; } catch {}
+    // Remove any old anonymous CORS mode before assigning a new source.
+    // This permits ordinary cross-origin MP3 playback without an Access-Control-Allow-Origin header.
+    audio.removeAttribute?.('crossorigin');
     audio.volume = 0; audio.loop = loop;
-    audio.onended = () => { if (r.token === token && !loop) { r.active = false; audio.volume = 0; } };
-    audio.onerror = () => { if (r.token === token && r.active) report('Sound file could not play. Keep the audio folder beside the app.'); };
+    audio.src = source;
+    audio.onended = () => {
+      if (r.token === token && !loop) { r.active = false; audio.volume = 0; }
+    };
+    const fail = (reason) => {
+      if (r.token !== token || !r.active) return;
+      clearTimeout(r.fallbackTimer); r.fallbackTimer = 0;
+      if (custom && !r.failedExternal) {
+        r.failedExternal = true;
+        report(`Custom ${r.kind === 'highlight' ? 'finale' : 'Christmas'} MP3 could not play (${reason}); using bundled audio instead.`);
+        mediaStart(r, token, loop, fade);
+        return;
+      }
+      report('Audio could not play. Check the audio folder and browser permissions.');
+    };
+    audio.onerror = () => fail('load error');
+    if (custom) {
+      r.fallbackTimer = setTimeout(() => fail('timeout'), 6500);
+    }
     try {
       const started = audio.play();
-      started?.then?.(() => {
-        if (r.token !== token || !r.active) { if (!r.active) audio.pause(); return; }
+      Promise.resolve(started).then(() => {
+        if (r.token !== token || !r.active) return;
+        clearTimeout(r.fallbackTimer); r.fallbackTimer = 0;
         mediaVolume(audio, volume(r), fade);
-      }).catch?.(() => { if (r.token === token && r.active) report('Tap Preview or Draw again to enable sound.'); });
-      mediaVolume(audio, volume(r), fade);
-    } catch { if (r.token === token && r.active) report('Tap Preview or Draw again to enable sound.'); }
+        if (custom) report(r.kind === 'highlight' ? 'Custom highlight MP3 playing' : 'Custom Christmas MP3 playing');
+      }).catch(error => {
+        if (r.token !== token || !r.active) return;
+        if (error?.name === 'NotAllowedError') {
+          clearTimeout(r.fallbackTimer); r.fallbackTimer = 0;
+          r.active=false;
+          report('Click anywhere in the gift exchange to start Christmas music.');
+          return;
+        }
+        fail('playback error');
+      });
+    } catch (error) {
+      if (error?.name === 'NotAllowedError') report('Browser blocked autoplay. Click Play music to enable sound.');
+      else fail('playback error');
+    }
   }
   function play(kind, { loop = false, fade = 140, level = 1 } = {}) {
     const r = record(kind);
-    stopRecord(r, 0); r.active = true; r.level = level; r.starts++;
-    const token = ++r.token, c = ready();
+    stopRecord(r, 0); r.active = true; r.level = level; r.starts++; r.failedExternal = false;
+    const token = ++r.token;
+    // V28: this branch must run BEFORE creating any generated WebAudio buffer.
+    // V27 wrongly used the generated song whenever Web Audio was available.
+    if (EXTERNAL_SOURCES[kind] || kind === 'highlight' || kind === 'draw') { mediaStart(r, token, loop, fade); return r; }
+    const c = ready();
     if (!c) { mediaStart(r, token, loop, fade); return r; }
     try {
       const prepared = buffer(kind);
@@ -320,8 +374,45 @@
     else play('music', { loop: true, fade: 700 });
   }
   function setDuck(value, milliseconds = 220) {
-    musicDuck = value; const r = records.get('music'); if (r) updateVolume(r, milliseconds);
+    musicDuck = value;
+    for (const kind of ['music', 'highlight']) {
+      const r = records.get(kind);
+      if (r) updateVolume(r, milliseconds);
+    }
   }
+  // Continual ambient music after the first permitted user gesture.
+  // Browsers will not allow audible autoplay on page load without interaction.
+  function startAmbience() {
+    if (!settings.music || settings.musicVolume <= 0 || stoppedUntilGesture) return false;
+    musicWanted=true;
+    if (records.get('highlight')?.active) return true;
+    musicStart();
+    return true;
+  }
+  function stopEffectsOnly() {
+    stopPreview();stopEffects(100);setDuck(1,350);
+  }
+  // The gifted MP3 #2 is a continuous soundtrack for the whole finale,
+  // not a 4.5-second 'winner' preview. The soundtrack is stopped on exit.
+  function startFinale() {
+    stopPreview();
+    stoppedUntilGesture = false;
+    if (!settings.music || settings.musicVolume <= 0) {
+      report('Turn on Background Music and raise Music Volume to hear the finale.');
+      return false;
+    }
+    const old = records.get('music');
+    if (old?.active) stopRecord(old, 190);
+    setDuck(1, 0);
+    play('highlight', { loop: true, fade: 320, level: 1 });
+    return true;
+  }
+  function stopFinale() {
+    const track = records.get('highlight');
+    if (track?.active) stopRecord(track, 250);
+    if (settings.music && !stoppedUntilGesture) startAmbience();
+  }
+
 
   function configure(next = {}) {
     prepare();
@@ -334,39 +425,34 @@
       if (previewKind && previewKind !== 'music') { clearTimeout(previewTimer); previewKind = ''; }
     }
     if (!settings.music) {
-      stopRecord(records.get('music'), 100); musicWanted = false; previewOwnMusic = false;
+      stopRecord(records.get('music'), 100); stopRecord(records.get('highlight'), 100);
+      musicWanted = false; previewOwnMusic = false;
       if (previewKind === 'music') { clearTimeout(previewTimer); previewKind = ''; }
     }
     updateVolumes();
+    if (settings.music && musicWanted && !stoppedUntilGesture) musicStart();
     return { ...settings };
   }
   function beginDraw(seconds, isPreview) {
     stopEffects(110);
-    const length = clamp(seconds || 4, 1, 30), token = drawToken;
+    const length = clamp(seconds || 4, 1, 30);
     const effectsOn = settings.sfx && settings.volume > 0;
     drawing = { seconds: length, preview: isPreview, startedAt: performance.now() };
-    setDuck(effectsOn ? .36 : 1, 240);
+    // Heavy ducking ensures a mastered remote MP3 never overpowers the draw.
+    // Allow it to remain barely audible as a bed, even at 100% Music Volume.
+    setDuck(.085, 125);
     if (effectsOn) {
-      const r = play('draw', { loop: true, fade: 180, level: .48 });
-      // Gain builds over the selected draw, while the underlying score keeps
-      // one continuous source and a separately scheduled final bell flourish.
-      const start = performance.now();
-      buildTimer = setInterval(() => {
-        if (drawToken !== token || !drawing) return;
-        const fraction = Math.min(1, (performance.now() - start) / (length * 1000));
-        r.level = .48 + .52 * fraction * fraction;
-        updateVolume(r, 60);
-        if (fraction === 1) { clearInterval(buildTimer); buildTimer = 0; }
-      }, 50);
-      riseTimer = setTimeout(() => {
-        if (drawToken === token && drawing && settings.sfx && settings.volume > 0) play('rise', { fade: 75 });
-      }, Math.max(0, length - 1.05) * 1000);
+      // V30: festive orchestral Christmas motion: rhythmic bells, sleigh-jingle
+      // clusters, plucked strings and rolling harp. An anticipation loop, with
+      // NO resolution or reveal fanfare at its end. Always play the bundled WAV
+      // so all browsers hear the same previewed sound, even with Web Audio.
+      play('draw', { loop: true, fade: 160, level: .96 });
     }
-    if (!isPreview && settings.music) { musicWanted = true; musicStart(); }
+    if (!isPreview && settings.music) startAmbience();
   }
   function startDraw(mode, seconds) {
     if (typeof mode === 'number') seconds = mode;
-    stopPreview(); stoppedUntilGesture = false; beginDraw(seconds, false);
+    stopPreview(); stoppedUntilGesture = false; startAmbience(); beginDraw(seconds, false);
   }
   function cue(complete) {
     const kind = complete ? 'complete' : 'reveal';
@@ -375,8 +461,8 @@
     if (settings.sfx && settings.volume > 0 && context) { try { buffer(kind); } catch {} }
     stopEffects(240);
     if (!settings.sfx || settings.volume <= 0) { setDuck(1); return; }
-    setDuck(.18, 180); play(kind, { fade: 120 });
-    restoreTimer = setTimeout(() => { restoreTimer = 0; setDuck(1, 600); }, LENGTHS[kind] * 1000);
+    setDuck(.14, 155); play(kind, { fade: 145 });
+    restoreTimer = setTimeout(() => { restoreTimer = 0; setDuck(1, 850); }, LENGTHS[kind] * 1000);
   }
   function reveal(options = {}) {
     // A controller reveal timer may still fire after the host presses Stop.
@@ -390,18 +476,18 @@
     if (previewKind && previewKind !== 'music') stopEffects(100);
     if (previewOwnMusic) stopRecord(records.get('music'), 140);
     previewKind = ''; previewOwnMusic = false;
-    setDuck(1, 220);
+    // Do not briefly boost MP3 loudness when a live draw/reveal calls stopPreview.
+    if (active && !drawing) setDuck(1, 220);
     if (active) report('Preview stopped');
   }
   function preview(kind = 'spin', options = {}) {
     if (kind === 'music' || kind === 'musicVolume') {
       if (!settings.music) { stopPreview(); report('Christmas music is off'); return; }
       stoppedUntilGesture = false;
-      if (previewKind !== 'music') {
-        stopPreview(); previewOwnMusic = !records.get('music')?.active; previewKind = 'music';
-      }
-      musicStart(); clearTimeout(previewTimer); previewTimer = setTimeout(stopPreview, 8000);
-      report(settings.musicVolume ? 'Christmas music preview · volume updates live' : 'Music muted · 0%'); return;
+      // 'Preview music' also activates the persistent ambience, not an 8-sec snippet.
+      stopPreview(); previewOwnMusic=false; previewKind='';
+      startAmbience();
+      report(settings.musicVolume ? 'Christmas music playing · volume updates live' : 'Music muted · 0%'); return;
     }
     if (!settings.sfx || settings.volume <= 0) { stopPreview(); report(settings.sfx ? 'Effects muted · 0%' : 'Gift sound effects are off'); return; }
     stoppedUntilGesture = false;
@@ -440,7 +526,11 @@
       }))
     };
   }
-  window.ChristmasAudio = { configure, ready, startDraw, reveal, preview, stopPreview, stopAll, status,
+  window.ChristmasAudio = { configure, ready, startDraw, reveal, preview, stopPreview, stopEffectsOnly, startAmbience, stopAll, startFinale, stopFinale, status,
     onStatus(callback) { onStatus = callback; } };
+  // The first pointer/keyboard action unlocks media in Chrome/Edge/Safari.
+  // Subsequent clicks don't restart a track that is already running.
+  document.addEventListener('pointerdown',()=>{ if (!stoppedUntilGesture) startAmbience(); },true);
+  document.addEventListener('keydown',event=>{ if (!event.repeat && !stoppedUntilGesture) startAmbience(); },true);
   window.addEventListener('pagehide', stopAll);
 })();

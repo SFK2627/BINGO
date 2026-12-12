@@ -1,0 +1,139 @@
+/* V24: ten winners per page, active + saved round navigation,
+   and readable space-efficient cards without changing the game canvas. */
+.round-head{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:6px 10px; margin-bottom:7px; min-width:0;
+}
+.round-title{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1;}
+.round-title #roundHeading{white-space:normal;overflow-wrap:anywhere;line-height:1.1;}
+#roundSeen{
+  font:750 9px/1.2 var(--studio-ui,system-ui);
+  letter-spacing:.02em;color:var(--muted);
+}
+.round-history-nav,#roundPager{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  color:var(--muted);font-size:10px;font-weight:850;white-space:nowrap;
+}
+.round-history-nav button,#roundPager button{
+  display:grid;place-items:center;padding:0;width:26px;height:26px;
+  background:var(--raised);border:1px solid var(--edge);
+  border-radius:9px;font-size:18px;line-height:1;color:var(--ink);
+}
+.round-history-nav button:not(:disabled):hover,
+.round-history-nav button:focus-visible,
+#roundPager button:not(:disabled):hover,
+#roundPager button:focus-visible{
+  background:color-mix(in srgb,var(--studio-aqua,#65d5d0) 14%,var(--raised));
+  border-color:var(--studio-aqua,#65d5d0);
+}
+#roundPager:not([hidden])::before{content:"PAGE";font-size:9px;letter-spacing:.1em;color:var(--muted)}
+#roundCount{white-space:nowrap;font-variant-numeric:tabular-nums;}
+
+/* The first ten winners are all visible. 2 columns x 5 rows leaves enough
+   horizontal room for names even in a narrow winners sidebar. */
+#stage #roundSection.is-ten #roundBalls,
+body:not(.presentation) #stage #roundSection.is-ten #roundBalls,
+body.presentation #stage #roundSection.is-ten #roundBalls{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(32px,1fr)!important;
+  gap:clamp(3px,.5vw,7px)!important;
+  align-items:stretch;
+  align-content:stretch;
+  min-height:0;
+  width:100%;
+}
+#roundSection.is-ten {min-height:0;overflow:hidden;}
+#roundSection.is-ten .winner{
+  display:grid;
+  grid-template-columns:minmax(30px,clamp(32px,4.9vh,52px)) minmax(0,1fr);
+  grid-template-rows:auto auto auto;
+  align-items:center;
+  align-content:center;
+  justify-items:start;
+  gap:1px 5px;
+  width:100%;height:100%;min-height:0;
+  overflow:hidden;
+  padding:clamp(2px,.45vw,5px) !important;
+  text-align:left;
+  border-radius:10px;
+}
+#roundSection.is-ten .winner .winner-art,
+#stage.is-batch #roundSection.is-ten .winner .winner-art,
+body.presentation #stage #roundSection.is-ten .winner .winner-art{
+  grid-column:1;grid-row:1 / span 3;
+  align-self:center;justify-self:center;
+  width:100%!important;height:auto!important;max-height:100%!important;
+  aspect-ratio:10/9;
+  margin:0;
+}
+#roundSection.is-ten .winner .name{
+  grid-column:2;grid-row:1;align-self:end;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;white-space:normal;overflow-wrap:anywhere;
+  text-align:left;
+  width:100%;min-width:0;
+  font:800 clamp(10px,1.4vh,14px)/1.1 var(--studio-ui,system-ui);
+}
+#roundSection.is-ten .winner .prize,
+#roundSection.is-ten .winner .finish-rank{
+  grid-column:2;grid-row:auto;justify-self:start;
+  text-align:left;overflow-wrap:anywhere;
+  font-size:clamp(8px,1.1vh,11px);line-height:1.08;
+  max-width:100%;
+}
+#roundSection.is-ten .winner.empty{opacity:.72;}
+#roundSection.is-ten .winner.empty .name{
+  color:var(--muted);
+  font-size:clamp(9px,1.2vh,12px);
+}
+
+/* Only one page when <=10; fit all 10 in the allocated winners area. */
+#stage.is-batch #roundSection.is-ten,
+#stage.is-ball #roundSection.is-ten,
+#stage.is-dual #roundSection.is-ten{
+  display:flex;flex-direction:column;
+}
+#roundSection.is-ten #roundBalls{flex:1;min-height:0;}
+
+/* Short portrait phones give the ten-card tray a usable but bounded height. */
+@media(max-width:760px) and (min-height:531px){
+  #stage #roundSection.is-ten{padding:5px 7px;min-height:0;}
+  #roundSection.is-ten #roundBalls{min-height:clamp(135px,20vh,198px);}
+  #roundSection.is-ten .winner{grid-template-columns:minmax(25px,34px) minmax(0,1fr);gap:1px 4px;}
+  #roundSection.is-ten .winner .name{font-size:clamp(10px,1.36vh,12px);}
+  body.presentation #stage.is-batch #roundSection.is-ten{max-height:none;}
+}
+@media(max-width:420px){
+  .round-head{margin-bottom:4px;gap:4px 6px;}
+  .round-head #roundHeading{font-size:13px;}
+  .round-history-nav button,#roundPager button{width:23px;height:23px;border-radius:6px;}
+  .round-history-nav,#roundPager{gap:2px;font-size:9px;}
+  #roundSection.is-ten .winner{border-radius:7px;padding:2px!important;}
+  #roundSection.is-ten .winner .name{font-size:10px;line-height:1.08;}
+}
+@media(max-height:560px){
+  #stage #roundSection.is-ten{padding:3px 5px;}
+  #roundSection.is-ten .winner{grid-template-columns:27px minmax(0,1fr);gap:0 3px;padding:1px 2px!important;}
+  #roundSection.is-ten .winner .name{font-size:9px;line-height:1.04;}
+  #roundSection.is-ten .winner .prize,#roundSection.is-ten .winner .finish-rank{font-size:7px;}
+  #roundSection.is-ten #roundBalls{grid-auto-rows:minmax(25px,1fr)!important;}
+  #roundSeen{font-size:8px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .round-history-nav button,#roundPager button{transition:none;}
+}
+
+/* Projector/fullscreen batch games: ten winners as 5 across x 2 rows,
+   instead of consuming half the height of the race/survival arena. */
+@media(min-width:760px){
+  body.presentation #stage.is-batch #roundSection.is-ten #roundBalls,
+  body:not(.presentation) #stage.is-batch #roundSection.is-ten #roundBalls{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(50px,1fr)!important;
+    align-content:stretch;
+  }
+  body.presentation #stage.is-batch #roundSection.is-ten .winner .name{
+    font-size:clamp(12px,1.7vh,17px);
+  }
+}

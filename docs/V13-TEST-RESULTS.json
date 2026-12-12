@@ -1,0 +1,670 @@
+{
+  "release": "EVENT LIVE V13",
+  "focused_groups": 84,
+  "passed": true,
+  "checks": [
+    {
+      "report": "duck-round-results",
+      "groups": 14,
+      "passed": true,
+      "details": {
+        "pass": true,
+        "cases": 14,
+        "results": [
+          {
+            "case": "identical left start, stationary countdown and full colored pool",
+            "count": 1,
+            "pass": true
+          },
+          {
+            "case": "identical left start, stationary countdown and full colored pool",
+            "count": 6,
+            "pass": true
+          },
+          {
+            "case": "identical left start, stationary countdown and full colored pool",
+            "count": 24,
+            "pass": true
+          },
+          {
+            "case": "identical left start, stationary countdown and full colored pool",
+            "count": 1000,
+            "pass": true
+          },
+          {
+            "case": "identical left start, stationary countdown and full colored pool",
+            "count": 10000,
+            "pass": true
+          },
+          {
+            "case": "one race records ordered first N crossings",
+            "target": 1,
+            "crossingFrames": [
+              0.9666666666666667
+            ],
+            "pass": true
+          },
+          {
+            "case": "one race records ordered first N crossings",
+            "target": 4,
+            "crossingFrames": [
+              0.7125,
+              0.7958333333333333,
+              0.8791666666666667,
+              0.9666666666666667
+            ],
+            "pass": true
+          },
+          {
+            "case": "one race records ordered first N crossings",
+            "target": 12,
+            "crossingFrames": [
+              0.7125,
+              0.7333333333333333,
+              0.7583333333333333,
+              0.7791666666666667,
+              0.8041666666666667,
+              0.825,
+              0.85,
+              0.875,
+              0.8958333333333334,
+              0.9208333333333333,
+              0.9416666666666667,
+              0.9666666666666667
+            ],
+            "pass": true
+          },
+          {
+            "case": "skipped frames, stable redraw/resize, single-winner compatibility and validation",
+            "pass": true
+          },
+          {
+            "case": "readable persistent labels and bounds throughout the whole round",
+            "width": 370,
+            "height": 360,
+            "count": 6,
+            "pass": true
+          },
+          {
+            "case": "readable persistent labels and bounds throughout the whole round",
+            "width": 370,
+            "height": 360,
+            "count": 24,
+            "pass": true
+          },
+          {
+            "case": "readable persistent labels and bounds throughout the whole round",
+            "width": 300,
+            "height": 200,
+            "count": 32,
+            "pass": true
+          },
+          {
+            "case": "native multiwinner frames and shared high-resolution colored duck artwork",
+            "width": 1300,
+            "height": 720,
+            "pass": true
+          },
+          {
+            "case": "native multiwinner frames and shared high-resolution colored duck artwork",
+            "width": 370,
+            "height": 360,
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "physics-multiwinner-results",
+      "groups": 10,
+      "passed": true,
+      "details": {
+        "pass": true,
+        "cases": 10,
+        "results": [
+          {
+            "case": "actual last N survivors, fixed opening, stable colors and complete outbound motion",
+            "count": 1,
+            "target": 1,
+            "elapsed": 0.008333333333333333,
+            "pass": true
+          },
+          {
+            "case": "actual last N survivors, fixed opening, stable colors and complete outbound motion",
+            "count": 4,
+            "target": 4,
+            "elapsed": 0.008333333333333333,
+            "pass": true
+          },
+          {
+            "case": "actual last N survivors, fixed opening, stable colors and complete outbound motion",
+            "count": 12,
+            "target": 1,
+            "elapsed": 53.16666666666429,
+            "pass": true
+          },
+          {
+            "case": "actual last N survivors, fixed opening, stable colors and complete outbound motion",
+            "count": 20,
+            "target": 4,
+            "elapsed": 40.616666666665004,
+            "pass": true
+          },
+          {
+            "case": "actual last N survivors, fixed opening, stable colors and complete outbound motion",
+            "count": 12,
+            "target": 12,
+            "elapsed": 0.008333333333333333,
+            "pass": true
+          },
+          {
+            "case": "zero entries and target clamped to actual pool",
+            "pass": true
+          },
+          {
+            "case": "chronological same-tick exits stop exactly at N and freeze survivors at threshold",
+            "pass": true
+          },
+          {
+            "case": "N=4 deterministic physics across frame partitions",
+            "pass": true
+          },
+          {
+            "case": "native circle highlights all actual survivors with identical entry colors",
+            "width": 1300,
+            "height": 720,
+            "pass": true
+          },
+          {
+            "case": "native circle highlights all actual survivors with identical entry colors",
+            "width": 370,
+            "height": 360,
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "raffle-batch-results",
+      "groups": 9,
+      "passed": true,
+      "details": {
+        "pass": true,
+        "groups": 9,
+        "report": [
+          {
+            "name": "one click runs one full six-finisher race with exact matching identities",
+            "pass": true
+          },
+          {
+            "name": "next-round button starts exactly one new run, then group Undo restores that full field",
+            "pass": true
+          },
+          {
+            "name": "short final groups and repeat winners use unique entries inside each race",
+            "pass": true
+          },
+          {
+            "name": "actual physics returns four survivors in one run and saves their exact ball colors",
+            "pass": true
+          },
+          {
+            "name": "target equals full Circle roster resolves everybody once without an elimination",
+            "pass": true
+          },
+          {
+            "name": "wheel, line and Bingo preserve chosen appearance through reveal and persistence",
+            "pass": true
+          },
+          {
+            "name": "dual participant/prize reveals retain each selected wheel-segment color",
+            "pass": true
+          },
+          {
+            "name": "new session import retains every result appearance, finishing rank and group Undo identity",
+            "pass": true
+          },
+          {
+            "name": "V12 backups without appearance still load and keep names, pending selections and results",
+            "pass": true
+          }
+        ],
+        "method": "Actual initialized controller, physical engine, game renderers and file validator; native canvas with accelerated RAF; media and center hold mocked."
+      }
+    },
+    {
+      "report": "review-backup-results",
+      "groups": 4,
+      "passed": true,
+      "details": {
+        "tests": 4,
+        "passed": true,
+        "environment": "Production raffle state/files functions through provided DOM/media/native-canvas substitutes. No browser geometry claim.",
+        "results": [
+          {
+            "name": "two saved batch groups undo back to each exact pre-run roster order",
+            "passed": true
+          },
+          {
+            "name": "repeat-enabled batches preserve field-sized rounds and file round limits",
+            "passed": true
+          },
+          {
+            "name": "both manual dual sequences restore locked side, index, appearance and next CTA",
+            "passed": true
+          },
+          {
+            "name": "legacy V12 records gain identity defaults; current appearance survives a mode switch",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "review-reveal-results",
+      "groups": 8,
+      "passed": true,
+      "details": {
+        "tests": 8,
+        "passed": true,
+        "environment": "Actual EventUI.reveal and WinnerVisuals modules; production native-canvas artwork with controlled DOM/timer/WebAnimation substitutes. Not a real-browser layout/accessibility test.",
+        "results": [
+          {
+            "name": "one winner uses its own artwork then automatically cleans the reveal after its hold",
+            "passed": true
+          },
+          {
+            "name": "dual reveals participant and prize as two separate correctly colored identities",
+            "passed": true
+          },
+          {
+            "name": "six grouped modes retain six labels, colors and captions in the live reveal",
+            "passed": true
+          },
+          {
+            "name": "more than six winners stay open until confirmed and page without losing identities",
+            "passed": true
+          },
+          {
+            "name": "dismiss during hold settles the old promise and does not clear a later reveal",
+            "passed": true
+          },
+          {
+            "name": "dismiss during entrance skips the hold and leaves no active reveal classes",
+            "passed": true
+          },
+          {
+            "name": "pending selection stays clearly selected and reduced motion avoids a flying translation",
+            "passed": true
+          },
+          {
+            "name": "winner-tray width rules cannot constrain the center reveal artwork",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "ui-monito-controller-results",
+      "groups": 18,
+      "passed": true,
+      "details": {
+        "tests": 18,
+        "passed": true,
+        "environment": "Actual HTML IDs and production scripts with DOM/media/timer substitutes; no real-browser geometry or physical-speaker claim.",
+        "results": [
+          {
+            "name": "strict real-HTML DOM contract and empty manual startup",
+            "passed": true
+          },
+          {
+            "name": "separate giver then receiver, locked states and one commit per repeated click",
+            "passed": true
+          },
+          {
+            "name": "continuous carry is automatic on Next pair and final receiver closes the full chain",
+            "passed": true
+          },
+          {
+            "name": "reload during animation restores the committed name/pair without rerolling",
+            "passed": true
+          },
+          {
+            "name": "title/sound edits preserve completed pairs; roster changes need app confirmation",
+            "passed": true
+          },
+          {
+            "name": "minimum and duplicate validation preserve current state",
+            "passed": true
+          },
+          {
+            "name": "undo reopens the last receiver draw even after continuous carry",
+            "passed": true
+          },
+          {
+            "name": "portable session/setup/TXT/CSV exports and valid session reload",
+            "passed": true
+          },
+          {
+            "name": "TXT import updates draft only; unrelated JSON rejects without mutation",
+            "passed": true
+          },
+          {
+            "name": "sound controls preview immediately and stop on setup close/page leave",
+            "passed": true
+          },
+          {
+            "name": "new gift clears participants and pairs only after centered confirmation",
+            "passed": true
+          },
+          {
+            "name": "mobile pagination, theme, fullscreen and storage failure paths",
+            "passed": true
+          },
+          {
+            "name": "back-forward cache restores committed giver and pair UI without replay or reroll",
+            "passed": true
+          },
+          {
+            "name": "stale imports cannot replace a reset exchange and the latest file selection wins",
+            "passed": true
+          },
+          {
+            "name": "separate Christmas music and effects save, cancel and restore independently",
+            "passed": true
+          },
+          {
+            "name": "Christmas preview routes and main Stop sound are explicit and load stays silent",
+            "passed": true
+          },
+          {
+            "name": "V12 sessions receive backward-compatible silent Christmas defaults",
+            "passed": true
+          },
+          {
+            "name": "English role labels and exported headers preserve user-entered language",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "ui-decor-results",
+      "groups": 6,
+      "passed": true,
+      "details": {
+        "tests": 6,
+        "passed": true,
+        "environment": "Production snow module with native canvas and event/RAF substitutes; HTML/CSS source contract checks. No browser layout or screen-reader simulation.",
+        "results": [
+          {
+            "name": "snow stays bounded, keeps one animation loop, and never grows participant DOM",
+            "passed": true
+          },
+          {
+            "name": "reduced motion defaults to no snow animation and explicit snow remains still",
+            "passed": true
+          },
+          {
+            "name": "snow saves its toggle, caps mobile load and pauses hidden/pagehide",
+            "passed": true
+          },
+          {
+            "name": "Monito keeps exact live-control IDs, English roles and standalone Christmas scripts",
+            "passed": true
+          },
+          {
+            "name": "home links to three separate games and CSS retains bounded portrait/desktop layouts",
+            "passed": true
+          },
+          {
+            "name": "Actual homepage Christmas SVG rasterized using native canvas for art inspection",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "christmas-audio-results",
+      "groups": 11,
+      "passed": true,
+      "details": {
+        "groups": 11,
+        "passed": true,
+        "results": [
+          {
+            "name": "configure/preload stays silent; unsupported Web Audio uses only local Christmas WAVs",
+            "passed": true
+          },
+          {
+            "name": "draw gain builds, lift is timed, and live sliders retain source identity",
+            "passed": true
+          },
+          {
+            "name": "reveal crossfades without a stop gap; background ducks then returns between pairs",
+            "passed": true
+          },
+          {
+            "name": "final exchange has a distinct fanfare; Stop All cancels music, effects and future lift",
+            "passed": true
+          },
+          {
+            "name": "draw preview extends during volume drag without restart or background autoplay",
+            "passed": true
+          },
+          {
+            "name": "winner-volume edits retain the winner cue instead of starting a different sample",
+            "passed": true
+          },
+          {
+            "name": "music preview reuses one stream; owned previews stop, actual between-pair music remains",
+            "passed": true
+          },
+          {
+            "name": "music off is immediate cancellation; effects off and zero do not enable another stream",
+            "passed": true
+          },
+          {
+            "name": "prepared stereo buffers loop on audio clock and receive smooth gain/fade schedules",
+            "passed": true
+          },
+          {
+            "name": "rejected or delayed context resume falls back once and cannot autoplay after stop",
+            "passed": true
+          },
+          {
+            "name": "late media promises and late worker completion remain silent after cancellation",
+            "passed": true
+          }
+        ],
+        "method": "Actual ChristmasAudio module with deterministic timers and media/Web Audio/worker substitutes; exact exported score data seeds buffer tests. No browser or speaker listening claim."
+      }
+    },
+    {
+      "report": "christmas-controller-integration-results",
+      "groups": 4,
+      "passed": true,
+      "details": {
+        "groups": 4,
+        "passed": true,
+        "results": [
+          "Actual music button, slider, status callback and preview Stop use the real mixer without restarting",
+          "Actual reveal preview retains its source during volume input; cancelling Setup stops sound and restores committed levels",
+          "Actual manual gift sequence keeps background music continuous and chooses the final-completion fanfare",
+          "Main Stop during an animation suppresses its pending reveal; a new manual Draw enables sound again; pagehide cancels everything"
+        ],
+        "method": "Actual monito HTML/controller and ChristmasAudio module with DOM, HTMLAudio and timer substitutes; no browser or speaker playback claim"
+      }
+    },
+    {
+      "report": "christmas-worker-results",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "checks": [
+          "Actual generated Blob-worker program executes in an independent Node worker",
+          "Transferred stereo score matches exported rise WAV within half a 16-bit sample step",
+          "Preparation invokes no audio playback"
+        ],
+        "maximumQuantizationError": 1.5258826239233914e-05,
+        "method": "Worker program execution and PCM comparison; no browser or speaker claim"
+      }
+    },
+    {
+      "report": "christmas-audio-waveform-results",
+      "passed": true,
+      "details": {
+        "assets": [
+          {
+            "kind": "music",
+            "duration": 24.0,
+            "peakDbfs": -6.37526361307277,
+            "stereoCorrelation": 0.964100916276961,
+            "energyAbove8kHzDb": -83.08786127384884,
+            "loop": true,
+            "seamCurvature": 0.0003662221137119698,
+            "maximumOrdinaryCurvature": 0.009491256447035135,
+            "seamCurvatureFraction": 0.03858520900321577,
+            "minimum100msRms": 0.04838902953458883
+          },
+          {
+            "kind": "draw",
+            "duration": 6.0,
+            "peakDbfs": -7.535102552626506,
+            "stereoCorrelation": 0.9458887722446521,
+            "energyAbove8kHzDb": -84.2641562017512,
+            "loop": true,
+            "seamCurvature": 0.0007934812463759183,
+            "maximumOrdinaryCurvature": 0.007263405255287292,
+            "seamCurvatureFraction": 0.109243697478991,
+            "minimum100msRms": 0.08586188684861558
+          },
+          {
+            "kind": "rise",
+            "duration": 1.35,
+            "peakDbfs": -14.894638258518393,
+            "stereoCorrelation": 0.9462443547564885,
+            "energyAbove8kHzDb": -74.98094652701181,
+            "loop": false,
+            "seamCurvature": 0.0,
+            "maximumOrdinaryCurvature": 0.005829035309915465,
+            "seamCurvatureFraction": 0.0,
+            "minimum100msRms": null
+          },
+          {
+            "kind": "reveal",
+            "duration": 2.8,
+            "peakDbfs": -5.036012251071816,
+            "stereoCorrelation": 0.9574239328094838,
+            "energyAbove8kHzDb": -82.96196819639567,
+            "loop": false,
+            "seamCurvature": 0.0,
+            "maximumOrdinaryCurvature": 0.016876735740226523,
+            "seamCurvatureFraction": 0.0,
+            "minimum100msRms": null
+          },
+          {
+            "kind": "complete",
+            "duration": 4.5,
+            "peakDbfs": -4.437063352911642,
+            "stereoCorrelation": 0.9375865679110212,
+            "energyAbove8kHzDb": -85.00405646159533,
+            "loop": false,
+            "seamCurvature": 0.0,
+            "maximumOrdinaryCurvature": 0.01776177251503036,
+            "seamCurvatureFraction": 0.0,
+            "minimum100msRms": null
+          }
+        ],
+        "passed": true,
+        "fullVolumeCrossfadePeak": 0.5930295724356822,
+        "previewPeakDbfs": -7.585107083621963,
+        "checks": "Stereo PCM/headroom, sample-matched production score, tonal spectrum, smooth nonloop endpoints, loop-slope continuity, no 100ms loop silence, varied full-volume crossfade phases",
+        "method": "Numeric measurements only; no browser, physical-speaker or subjective listening claim"
+      }
+    },
+    {
+      "report": "release-audit-results",
+      "passed": true,
+      "details": {
+        "syntax": [
+          "bingo-sound.js",
+          "christmas-audio.js",
+          "circle-physics.js",
+          "firebase-config.js",
+          "monito-christmas.js",
+          "monito-engine.js",
+          "monito.js",
+          "qr-local.js",
+          "raffle-audio.js",
+          "raffle-ball-machine.js",
+          "raffle-dual.js",
+          "raffle-files.js",
+          "raffle-games.js",
+          "raffle-ui.js",
+          "raffle.js",
+          "winner-visuals.js"
+        ],
+        "html": [
+          {
+            "file": "index.html",
+            "unique_ids": 10,
+            "local_references": 6,
+            "inline_scripts": 3,
+            "static_DOM_ids": "all present"
+          },
+          {
+            "file": "raffle.html",
+            "unique_ids": 159,
+            "local_references": 21,
+            "inline_scripts": 0,
+            "static_DOM_ids": "all present"
+          },
+          {
+            "file": "monito.html",
+            "unique_ids": 83,
+            "local_references": 8,
+            "inline_scripts": 0,
+            "static_DOM_ids": "all present"
+          }
+        ],
+        "protected": [
+          "bingo.html",
+          "bingo-sound.js",
+          "raffle-audio.js",
+          "audio/SOURCES.txt",
+          "monito-engine.js",
+          "firebase-config.js",
+          "database.rules.json",
+          "qr-local.js",
+          "LICENSE-qr.txt"
+        ],
+        "old_audio": [
+          "circle-contact.wav",
+          "circle-music.wav",
+          "circle-play.wav",
+          "circle-round.wav",
+          "circle-win.wav",
+          "fanfare-show.wav",
+          "fanfare-studio.wav",
+          "fanfare.wav",
+          "music-studio.wav",
+          "music.wav",
+          "race-studio.wav",
+          "race.wav",
+          "rattle.wav",
+          "spin-show.wav",
+          "spin-studio.wav",
+          "spin.wav",
+          "suspense-studio.wav",
+          "suspense.wav",
+          "winner-show.wav",
+          "winner-studio.wav",
+          "winner.wav"
+        ],
+        "passed": true,
+        "method": "Node syntax checks, HTML parsing and static local-reference/DOM-ID audit, byte-for-byte protected-file comparison. No browser layout claim."
+      }
+    }
+  ]
+}

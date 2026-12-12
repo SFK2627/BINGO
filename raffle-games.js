@@ -16,6 +16,7 @@ function gameEntryColor(entry, fallbackIndex = 0) {
 function gameScene(sc) {
   if (sc.mode === 'circle') return initCircleScene(sc, { seed: sc.seed, winnerTarget: sc.winnerTarget });
   if (sc.mode === 'duck') return initDuckRaceScene(sc);
+  if (sc.mode === 'line') return initLineScene(sc);
   const n = sc.shown.length;
   // Motion randomness is separate from the secure winner draw. One seed keeps
   // a 10,000-entry field from making thousands of crypto calls on each frame.
@@ -86,8 +87,10 @@ function duckSprite(index, customColor, highResolution = true) {
   cv.width = highResolution ? 540 : 216;
   cv.height = highResolution ? 360 : 144;
   const c = cv.getContext('2d');
-  c.translate(cv.width / 2, cv.height / 2);
-  c.scale(2.3 * cv.width / 216, 2.3 * cv.height / 144);
+  // Keep the entire silhouette inside both sprite resolutions. The old
+  // centered 2.3x transform clipped the top of the head before any reveal.
+  c.translate(cv.width / 2, cv.height * .55);
+  c.scale(2.15 * cv.width / 216, 2.15 * cv.height / 144);
   c.lineJoin = 'round';
 
   const body = c.createLinearGradient(-8, -14, 5, 23);
@@ -170,6 +173,10 @@ function initDuckRaceScene(sc) {
   sc.winners = winners; sc.winner = winners[0] || null; sc.winnerTarget = target;
   sc.duckFinishers = []; sc.duckFinisherDetails = []; sc.duckFinishedIds = new Set();
   sc.duckAllFinished = false;
+  // Several ducks can stand behind one another on each visible starting
+  // position. They share the *same beak X* and are full size, rather than a
+  // squashed column of tiny ducks. Once GO fires they spread across the river.
+  const startRows = Math.max(4, Math.min(9, Math.round(Math.max(1,H-60)/50)));
   sc.racers = entries.map((entry, i) => {
     const label = String(entry.name), words = label.trim().split(/\s+/);
     const tag = label.length <= 6 || /^[+\-\d.,]+$/.test(label) ? label
@@ -179,7 +186,8 @@ function initDuckRaceScene(sc) {
     return { entry, i, color: gameEntryColor(entry, i),
       colorIndex: Number.isInteger(entry.colorIndex) ? entry.colorIndex : i, tag,
       phase: rand() * TAU, phase2: rand() * TAU, sway: .065 + rand() * .035,
-      start: 0, riverY: .05 + .90 * (i + .5) / Math.max(1, entries.length),
+      start: 0, riverY: ((i % startRows) + .5) / startRows,
+      cruiseY: (i + .5) / Math.max(1, entries.length),
       finishRank, finishQ, selected: finishRank != null,
       rank: finishRank == null ? winners.length + ranks.get(entry.id) : finishRank - 1,
       nonwinnerFinish: finishRank == null ? .68 + .26 * (1 - (ranks.get(entry.id) - 1) / Math.max(1, others.length - 1)) : 0 };
@@ -197,22 +205,45 @@ function initDuckRaceScene(sc) {
 }
 
 function duckRaceLayout(sc) {
-  const total = sc.racers.length, margin = Math.max(7, Math.min(18, W * .018));
-  const top = Math.max(28, Math.min(42, H * .09)), bottom = Math.max(top + 1, H - 25);
-  const height = Math.max(1, bottom - top), riverWidth = Math.max(1, W - margin * 2);
-  const duckSize = Math.max(.5, Math.min(150, height * .30,
-    Math.sqrt(riverWidth * height * .24 / Math.max(1, total)) * 1.2));
-  const winnerSize = Math.max(duckSize, Math.min(84, W * .18, height * .90 / Math.max(1, sc.winnerTarget * .69)));
-  const startDuckSize = Math.max(.1, Math.min(duckSize,
-    Math.max(1, height - winnerSize * .84) * .90 / Math.max(1, total * .69)));
-  const finishX = Math.max(margin + 2, W - margin - winnerSize * .65);
-  const startX = Math.min(finishX - 1, margin + duckSize * .96);
-  const labelFontSize = Math.max(9, Math.min(16, duckSize * .21));
-  return { sharedRiver: true, focus: false, page: 0, pages: 1, size: total, start: 0,
-    count: total, total, top, bottom, height, margin, riverWidth, startX, finishX,
-    courseWidth: Math.max(1, finishX - startX), duckSize, startDuckSize, winnerSize, labelFontSize,
-    dense: duckSize < 28, fullNames: total <= 32, persistentLabels: total <= 32,
-    visibleIds: sc.duckIds };
+  const total=sc.racers.length,margin=Math.max(7,Math.min(18,W*.018));
+  // ONE full-height river and ONE consistently large duck size. Participants
+  // may naturally overlap at the shared starting line; no scoreboard above.
+  const top=H>220?38:H>140?32:Math.max(24,H*.17);
+  const bottom=Math.max(top+1,H-25),height=Math.max(1,bottom-top);
+  const duckSize=Math.max(18,Math.min(105,Math.max(58,H*.175),W*.24));
+  const worldHeight=height,focus=false,overviewWidth=0;
+  const trackRight=W-margin,riverWidth=Math.max(1,trackRight-margin);
+  const finishX=Math.max(margin+2,trackRight-duckSize*.65);
+  const startX=Math.min(finishX-1,margin+duckSize*.96);
+  return {sharedRiver:true,focus,page:0,pages:1,size:total,start:0,count:total,total,
+    top,bottom,height,worldHeight,margin,riverWidth,trackRight,startX,finishX,
+    courseWidth:Math.max(1,finishX-startX),duckSize,startDuckSize:duckSize,winnerSize:duckSize,
+    labelFontSize:Math.max(11,Math.min(18,duckSize*.23)),dense:false,
+    fullNames:total<=16,persistentLabels:false,
+    overviewWidth,cameraY:0,maxCameraY:0,visibleIds:sc.duckIds};
+}
+
+function positionDuckCamera(sc,layout,q,leader) {
+  layout.cameraY=0;layout.visibleIds=sc.duckIds;layout.count=layout.total;
+  for(const hit of sc.duckHitboxes)hit.visible=true;
+}
+
+function drawDuckOverview(sc,layout) {
+  if(!layout.focus)return;
+  const x=layout.trackRight+10,y=layout.top,w=W-x-5,h=layout.height;
+  capsule(x,y,w,h,'#082b3ee8','#b7d9d66b');
+  const inset=6,iw=Math.max(1,w-inset*2),ih=Math.max(1,h-38),iy=y+24;
+  const bandY=iy+layout.cameraY/layout.worldHeight*ih,bandH=layout.height/layout.worldHeight*ih;
+  ctx.fillStyle='#d1fff820';ctx.fillRect(x+inset,bandY,iw,bandH);
+  ctx.strokeStyle='#fbe2a7';ctx.lineWidth=1;ctx.strokeRect(x+inset,bandY,iw,bandH);
+  for(const hit of sc.duckHitboxes){
+    const px=x+inset+Math.min(1,hit.progress)*(iw-4)+2;
+    const py=iy+hit.worldY/layout.worldHeight*ih;
+    circle(ctx,px,py,sc.racers.length<100?2:1,hit.color);
+  }
+  text('ALL '+layout.total,x+w/2,y+11,Math.min(10,w*.15),'#fff4ce',w-4);
+  text('FIELD VIEW',x+w/2,y+h-7,Math.min(8,w*.12),'#b8d9d7',w-4);
+  sc.duckOverviewBounds={x,y:iy,width:w,height:ih};
 }
 
 function raceLabel(c, value, maxWidth) {
@@ -264,8 +295,10 @@ function raceBackground(sc, layout) {
   }
   c.font = `900 ${Math.max(8, Math.min(12, W * .025))}px system-ui`;
   c.fillStyle = '#fff0bd'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText('START', layout.startX, Math.max(13, layout.top - 12), Math.max(28, W * .16));
-  c.fillText('FINISH', layout.finishX + check, Math.max(13, layout.top - 12), Math.max(28, W * .16));
+  if(H>140){
+    c.fillText('START', layout.startX, layout.top - 12, Math.max(28, W * .16));
+    c.fillText('FINISH', layout.finishX + check, layout.top - 12, Math.max(28, W * .16));
+  }
   sc.background = cv;
 }
 
@@ -278,8 +311,7 @@ function duckProgressAt(racer, q) {
 
 function duckRacePositions(sc, t, layout) {
   const q = Math.max(0, Math.min(1, (t - .09) / .91));
-  const envelope = Math.sin(Math.PI * q), growth = Math.min(1, q / .22);
-  const growthEase = growth * growth * (3 - 2 * growth);
+  const envelope = Math.sin(Math.PI * q);
   const arrivals = [];
   let leader = null, furthest = null;
   for (const hit of sc.duckHitboxes) {
@@ -287,23 +319,22 @@ function duckRacePositions(sc, t, layout) {
     // Every participant starts at exactly zero; only the seeded race motion
     // spreads the pack after GO. Each supplied winner crosses in rank order.
     hit.progress = duckProgressAt(racer, q);
-    const swayRoom = Math.min(racer.sway, racer.riverY * .6, (1 - racer.riverY) * .6);
-    hit.riverY = racer.riverY + envelope * (swayRoom * Math.sin(TAU * .75 * q + racer.phase)
+    const scatter = q*q*(3-2*q);
+    const baseline = racer.riverY + scatter*(racer.cruiseY-racer.riverY);
+    const swayRoom = Math.min(racer.sway, baseline * .6, (1 - baseline) * .6);
+    hit.riverY = baseline + envelope * (swayRoom * Math.sin(TAU * .75 * q + racer.phase)
       + Math.min(.025, swayRoom * .4) * Math.sin(TAU * 1.45 * q + racer.phase2));
-    const focus = winner ? Math.max(0, Math.min(1, (q - racer.finishQ) / .045)) : 0;
-    const smoothFocus = focus * focus * (3 - 2 * focus);
-    hit.duckSize = layout.startDuckSize + (layout.duckSize - layout.startDuckSize) * growthEase
-      + (layout.winnerSize - layout.duckSize) * smoothFocus;
+    hit.duckSize = layout.duckSize;
     const passed = Math.max(0, hit.progress - 1) * layout.courseWidth;
     const exitRoom = Math.max(1, layout.winnerSize * .48);
     hit.beakX = layout.startX + layout.courseWidth * Math.min(1, hit.progress)
       + exitRoom * (1 - Math.exp(-passed / exitRoom));
     hit.centerX = hit.beakX - hit.duckSize * .46;
     const pad = Math.max(layout.startDuckSize, layout.winnerSize) * .42;
-    hit.centerY = layout.top + pad + Math.max(1, layout.height - pad * 2) * hit.riverY;
+    hit.centerY = layout.top + pad + Math.max(1, layout.worldHeight - pad * 2) * hit.riverY;
     const motion = Math.min(1, q / .08) * (winner && q > racer.finishQ ? Math.max(0, 1 - (q - racer.finishQ) / .10) : 1);
     const bob = Math.sin(q * 52 + racer.phase) * Math.min(3.4, hit.duckSize * .045) * motion;
-    hit.centerY += bob;
+    hit.centerY += bob; hit.worldY=hit.centerY-layout.top;
     hit.motion = motion; hit.paddlePhase = q * 105 + racer.phase;
     const bounds = hit.duckBounds;
     bounds.x = hit.centerX - hit.duckSize / 2; bounds.y = hit.centerY - hit.duckSize * .39;
@@ -318,6 +349,8 @@ function duckRacePositions(sc, t, layout) {
       arrivals.push({ hit, time: .09 + .91 * racer.finishQ });
     }
   }
+  const finalFinisher=sc.duckHitboxes.find(hit=>hit.finishRank===sc.winnerTarget&&hit.crossedFinish);
+  positionDuckCamera(sc,layout,q,finalFinisher||leader||furthest);
   arrivals.sort((a, b) => a.time - b.time || a.hit.index - b.hit.index);
   for (const arrival of arrivals) {
     const hit = arrival.hit;
@@ -376,107 +409,31 @@ function drawRiverDuck(hit, t) {
 }
 
 function duckNameLabels(sc, layout, t) {
-  if (!layout.persistentLabels) {
-    // Tags are painted after every duck so another sprite cannot cover a
-    // number. At dense scales labels are omitted consistently for the whole
-    // field; the same winning duck receives a readable tag at the finish.
-    const ordered = sc.duckHitboxes.filter(hit => !hit.crossedFinish)
-      .concat(sc.duckHitboxes.filter(hit => hit.crossedFinish));
-    for (const hit of ordered) {
-      const ds = hit.duckSize;
-      if (ds < 26) continue;
-      const width = ds * .49, height = ds * .22, x = hit.centerX - ds * .13 - width / 2;
-      const y = hit.centerY + ds * .055 - height / 2;
-      capsule(x, y, width, height, '#fffdf0f5', '#ffffffa6');
-      ctx.font = `900 ${Math.max(7, Math.min(23, ds * .19))}px system-ui`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#203947';
-      ctx.fillText(hit.racer.tag, x + width / 2, y + height / 2, width * .89);
-      hit.labelVisible = true; hit.labelText = hit.racer.tag; hit.labelBounds = { x, y, width, height };
-    }
-    return;
-  }
-  const font = layout.labelFontSize, height = font * 1.8;
-  const maxWidth = Math.max(24, Math.min(185,
-    layout.riverWidth * layout.height * .52 / Math.max(1, layout.total * height)));
-  ctx.font = `800 ${font}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const boxes = sc.duckHitboxes.map(hit => {
-    const value = /^[+\-\d.,]+$/.test(hit.label) || ctx.measureText(hit.label).width <= maxWidth - 14
-      ? hit.label : raceLabel(ctx, hit.racer.tag, maxWidth - 14);
-    const width = Math.min(maxWidth, Math.max(23, ctx.measureText(value).width + 14));
-    return { hit, value, width, height, cx: hit.centerX, cy: hit.centerY + hit.duckSize * .29 + height / 2 };
-  });
-  const constrain = box => {
-    box.cx = Math.max(layout.margin + box.width / 2, Math.min(W - layout.margin - box.width / 2, box.cx));
-    box.cy = Math.max(layout.top + height / 2, Math.min(layout.bottom - height / 2, box.cy));
-  };
-  // Spread a crowded label cluster across available water before relaxing it.
-  // This gives short labels room near the finish instead of packing a column
-  // against the right bank. The anchors vary continuously with the same pack.
-  if (boxes.length > 1) {
-    const minX = Math.min(...boxes.map(box => box.cx)), maxX = Math.max(...boxes.map(box => box.cx));
-    const minY = Math.min(...boxes.map(box => box.cy)), maxY = Math.max(...boxes.map(box => box.cy));
-    const widest = Math.max(...boxes.map(box => box.width));
-    const area = boxes.reduce((sum, box) => sum + (box.width + 3) * (height + 3), 0);
-    const spanX = Math.min(Math.max(0, layout.riverWidth - widest),
-      Math.max(maxX - minX, area / Math.max(1, layout.height * .5)));
-    const spanY = Math.min(Math.max(0, layout.height - height),
-      Math.max(maxY - minY, area / Math.max(1, layout.riverWidth * .6)));
-    const centerX = Math.max(layout.margin + (spanX + widest) / 2,
-      Math.min(W - layout.margin - (spanX + widest) / 2, (minX + maxX) / 2));
-    const centerY = Math.max(layout.top + (spanY + height) / 2,
-      Math.min(layout.bottom - (spanY + height) / 2, (minY + maxY) / 2));
-    for (const box of boxes) {
-      const spread = (box.hit.index * .61803398875) % 1;
-      const blend = Math.max(0, Math.min(1, (maxX - minX) / Math.max(1, spanX * .18)));
-      const anchorMix = layout.total > 16 && layout.duckSize < 42 ? .6 : 1;
-      const smoothBlend = blend * blend * (3 - 2 * blend) * anchorMix;
-      const position = (1 - smoothBlend) * spread
-        + smoothBlend * ((box.cx - minX) / Math.max(.001, maxX - minX));
-      box.cx = centerX + (position - .5) * spanX;
-      box.cy = centerY + ((box.cy - minY) / Math.max(.001, maxY - minY) - .5) * spanY;
-    }
-  }
-  boxes.forEach(constrain);
-  // The same complete roster is relaxed in entry order on every paint. No
-  // label is dropped because another duck approaches it; leader lines retain
-  // the association when labels need to move away from their own duck.
-  for (let iteration = 0; iteration < 240; iteration++) {
-    let collision = false;
-    for (let i = 0; i < boxes.length; i++) {
-      const a = boxes[i];
-      for (let j = i + 1; j < boxes.length; j++) {
-        const b = boxes[j], dx = b.cx - a.cx, dy = b.cy - a.cy;
-        const overlapX = (a.width + b.width) / 2 + 3 - Math.abs(dx);
-        const overlapY = height + 3 - Math.abs(dy);
-        if (overlapX <= .01 || overlapY <= .01) continue;
-        collision = true;
-        // Relax both axes. Pushing only along the smaller overlap can trap a
-        // column of labels against a bank in a compact portrait viewport.
-        const shiftX = (overlapX + .02) * .34 * (dx < 0 ? -1 : 1);
-        const shiftY = (overlapY + .02) * .34 * (dy < 0 ? -1 : 1);
-        a.cx -= shiftX; b.cx += shiftX; a.cy -= shiftY; b.cy += shiftY;
-        constrain(a); constrain(b);
-      }
-    }
-    if (!collision) break;
-  }
-  ctx.strokeStyle = '#d8f3e8b5'; ctx.lineWidth = .9;
-  for (const box of boxes) {
-    const hit = box.hit;
-    ctx.beginPath(); ctx.moveTo(hit.centerX, hit.centerY + hit.duckSize * .12);
-    ctx.lineTo(box.cx, box.cy); ctx.stroke();
-  }
-  for (const box of boxes) {
-    const { hit, width, value } = box, x = box.cx - width / 2, y = box.cy - height / 2;
-    capsule(x, y, width, height, '#082e42f5', hit.crossedFinish ? '#ffdfa2' : hit.color);
-    ctx.fillStyle = hit.crossedFinish ? '#fff0a8' : '#f3fbf9';
-    ctx.fillText(value, box.cx, box.cy, width - 10);
-    hit.labelVisible = true; hit.labelText = value; hit.labelBounds = { x, y, width, height };
+  // Stable, duck-attached labels. There is no separate roster or proximity
+  // hiding: overlap is intentional, with a fixed paint order and zero blinking.
+  const ordered = sc.duckRenderOrder.filter(hit => hit.visible && !hit.crossedFinish)
+    .concat(sc.duckRenderOrder.filter(hit => hit.visible && hit.crossedFinish));
+  for (const hit of ordered) {
+    const ds = hit.duckSize, font = Math.max(10, Math.min(21, ds * .185));
+    const label = hit.racer.tag;
+    ctx.font = `900 ${font}px system-ui`;
+    const desiredWidth = ctx.measureText(label).width + 12;
+    const width = Math.min(ds * .83, Math.max(31, desiredWidth));
+    const height = Math.max(16, ds * .255);
+    const x = Math.max(layout.margin, Math.min(layout.trackRight - width,
+      hit.centerX - ds * .08 - width / 2));
+    const y = Math.max(layout.top, Math.min(layout.bottom - height,
+      hit.centerY + ds * .10 - height / 2));
+    capsule(x,y,width,height,'#fffdf1f5',hit.crossedFinish?'#ffe19c':hit.color);
+    ctx.textAlign='center'; ctx.textBaseline='middle';ctx.fillStyle='#203947';
+    ctx.fillText(label,x+width/2,y+height/2,width-9);
+    hit.labelVisible=true;hit.labelText=label;
+    hit.labelBounds={x,y,width,height};
   }
 }
 
 function raceDraw(sc, t) {
-  const layout = duckRaceLayout(sc), key = [W, H, layout.total, layout.duckSize].join(':');
+  const layout = duckRaceLayout(sc), key = [W, H, layout.total, layout.duckSize,layout.overviewWidth].join(':');
   if (!sc.background || sc.raceCacheKey !== key) {
     raceBackground(sc, layout); sc.raceCacheKey = key;
   }
@@ -490,12 +447,15 @@ function raceDraw(sc, t) {
     const y = layout.top + (i * .38196601125 % 1) * layout.height;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 15, y + 2, x + 31, y); ctx.stroke();
   }
+  // Stable painter order from entry ID. Re-sorting by changing Y caused whole
+  // ducks / name tags to pop in front or behind their neighbours on overtakes.
   const order = sc.duckRenderOrder;
-  if (sc.racers.length <= 500) order.sort((a, b) => a.centerY - b.centerY || a.index - b.index);
-  for (const hit of order) if (!hit.crossedFinish) drawRiverDuck(hit, t);
+  ctx.save();ctx.beginPath();ctx.rect(0,layout.top,layout.trackRight,layout.height);ctx.clip();
+  for (const hit of order) if (hit.visible&&!hit.crossedFinish) drawRiverDuck(hit, t);
   // Every actual finisher remains visible above the continuing field.
-  for (const hit of order) if (hit.crossedFinish) drawRiverDuck(hit, t);
-  duckNameLabels(sc, layout, t);
+  for (const hit of order) if (hit.visible&&hit.crossedFinish) drawRiverDuck(hit, t);
+  duckNameLabels(sc, layout, t);ctx.restore();drawDuckOverview(sc,layout);
+  sc.duckRosterBounds = [];
   if (t > 0 && t < .09) {
     const count = Math.max(1, Math.ceil((.09 - t) / .09 * 3)), dim = Math.min(66, W * .22, H * .34);
     capsule(W / 2 - dim / 2, H / 2 - dim / 2, dim, dim, '#09283de6', '#baf6ed83');
@@ -510,91 +470,12 @@ function raceDraw(sc, t) {
     : q > 0 ? `${finished}/${sc.winnerTarget} FINISHED · LEADING ${leader?.entry.name || ''}`
       : `FIRST ${sc.winnerTarget} TO FINISH · READY`;
   text(top, W * .43, 12, Math.min(12, Math.max(8, W * .027)), '#f6f6dc', W * .74);
-  const footer = layout.dense
-    ? `${layout.total.toLocaleString()} ducks · full field shown · labels fit when space allows`
-    : `${layout.total.toLocaleString()} ducks · first ${sc.winnerTarget} win`;
+  const footer = `${layout.total.toLocaleString()} full-size ducks · shared river · first ${sc.winnerTarget} win`;
   text(footer, W / 2, H - 9, Math.min(11, Math.max(8, W * .023)), '#d1f3f0', W - 16);
 }
 
 function lineDraw(sc, t) {
-  const shade = ctx.createLinearGradient(0, 0, W, H);
-  shade.addColorStop(0, '#172a41');
-  shade.addColorStop(1, '#091729');
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, W, H);
-  const racers = sc.racers, n = racers.length;
-  if (!n) return;
-  const rows = Math.ceil(n / Math.max(1, Math.floor(W / 135)));
-  const cols = Math.ceil(n / rows);
-  const space = Math.max(1, (H - 50) / rows);
-  const cell = W / cols;
-  let cutCount = 0;
-  const blade = racers.filter(r => r.entry.id !== sc.winner?.id)
-    .sort((a, b) => a.exit - b.exit).find(r => t < r.exit);
-  for (const racer of racers) {
-    const x = (racer.i % cols + .5) * cell;
-    const y = 29 + Math.floor(racer.i / cols) * space;
-    const rope = Math.max(5, space * .48);
-    const cut = sc.winner && t >= racer.exit;
-    const fall = cut ? Math.min(1, (t - racer.exit) * 9) : 0;
-    const winner = t === 1 && racer.entry.id === sc.winner?.id;
-    const sway = Math.sin(t * 18 + racer.phase) * Math.min(6, cell * .05) * (t ? 1 : 0);
-    const cutY = y + rope * .52;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#557087';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(x - cell * .40, y);
-    ctx.lineTo(x + cell * .40, y);
-    ctx.stroke();
-    circle(ctx, x, y, Math.min(4, space * .05), '#ffdf9f');
-    ctx.strokeStyle = cut ? '#7b808a' : winner ? '#91edc9' : '#dcb67b';
-    ctx.lineWidth = Math.max(1, Math.min(4, cell * .028));
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + sway, y + rope * .35, x + sway, cut ? cutY : y + rope);
-    ctx.stroke();
-    if (cut) {
-      cutCount++;
-      if (fall < 1) {
-        ctx.save();
-        ctx.globalAlpha = 1 - fall;
-        ctx.strokeStyle = '#dcb67b';
-        ctx.beginPath();
-        ctx.moveTo(x + sway, cutY + fall * space * .4);
-        ctx.lineTo(x + sway, y + rope + fall * space * .4);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-    const cardW = Math.min(146, cell - 10);
-    const cardH = Math.max(12, Math.min(45, space * .30));
-    ctx.save();
-    ctx.globalAlpha = cut ? Math.max(0, 1 - fall) : 1;
-    const cx = x - cardW / 2 + sway, cy = y + rope + fall * space * .45;
-    capsule(cx, cy + 3, cardW, cardH, '#02091255');
-    capsule(cx, cy, cardW, cardH, racer.color, winner ? '#a9f6d7' : '#6d8aa1');
-    const hex = racer.color.slice(1), brightness = parseInt(hex.slice(0, 2), 16) * .2126
-      + parseInt(hex.slice(2, 4), 16) * .7152 + parseInt(hex.slice(4, 6), 16) * .0722;
-    const ink = typeof WinnerVisuals !== 'undefined' && typeof WinnerVisuals.ink === 'function'
-      ? WinnerVisuals.ink(racer.color) : brightness > 145 ? '#183047' : '#ffffff';
-    text(abbreviate(racer.entry.name, 28), cx + cardW / 2, cy + cardH / 2,
-      Math.max(7, Math.min(19, cardH * .43)), ink, cardW - 10);
-    ctx.restore();
-    if (blade === racer && t > .03) {
-      ctx.strokeStyle = '#ffe5ad';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(x + sway - 12, cutY - 8);
-      ctx.lineTo(x + sway + 6, cutY + 3);
-      ctx.moveTo(x + sway - 12, cutY + 8);
-      ctx.lineTo(x + sway + 6, cutY - 3);
-      ctx.stroke();
-      circle(ctx, x + sway - 14, cutY - 9, 4, '#ff9d7d');
-      circle(ctx, x + sway - 14, cutY + 9, 4, '#ff9d7d');
-    }
-  }
-  gameCaption(sc, t, t === 1 && sc.winner ? 'LAST ROPE STANDING' : `${n - cutCount} / ${n} ropes remaining`, visibleNote(sc));
+  return drawLineScene(sc, t);
 }
 
 // Circle physics advances only through CirclePhysics.step, never during paint.

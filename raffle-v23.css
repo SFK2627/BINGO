@@ -1,0 +1,434 @@
+/* EVENT LIVE V23 — RAFFLE STUDIO visual system
+   Safe skin on top of the tested V22 layouts. No canvas geometry or draw logic changed.
+   Main priorities: professional event presentation, legibility, contrasting themes,
+   strong primary actions, and responsive game-mode-safe styling. */
+:root{
+  --studio-ui:"Segoe UI Variable", "Aptos", "Segoe UI", system-ui, sans-serif;
+  --studio-display:"Trebuchet MS", "Segoe UI Variable Display", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --studio-bg-top:#09162e;
+  --studio-bg-bottom:#070e20;
+  --studio-ink:#f7f8ff;
+  --studio-soft:#adbedb;
+  --studio-panel:#151f3a;
+  --studio-panel-2:#1c2a46;
+  --studio-edge:#354967;
+  --studio-blue:#82a6ff;
+  --studio-aqua:#6de6dc;
+  --studio-mango:#ffcc74;
+  --studio-pink:#fb89b5;
+  --studio-mango-ink:#30200b;
+  --studio-glow:rgba(94,121,255,.22);
+  --studio-shadow:0 18px 50px rgba(2,8,28,.3);
+  --studio-ring:rgba(255,255,255,.1);
+  --studio-track:rgba(255,255,255,.045);
+}
+body{
+  font-family:var(--studio-ui);
+  --bg:#09162e;
+  --surface:#111b32;
+  --raised:#1b2b48;
+  --ink:#f7f8ff;
+  --muted:#adbedb;
+  --edge:#354967;
+  --accent:#ffcc74;
+  --accent-ink:#30200b;
+  --arena:#0d1f36;
+  color:var(--studio-ink);
+  background:
+    radial-gradient(ellipse 72% 72% at -9% 12%, rgba(83,118,255,.26), transparent 70%),
+    radial-gradient(ellipse 48% 45% at 112% 3%, rgba(244,100,190,.13), transparent 75%),
+    radial-gradient(ellipse 58% 54% at 70% 110%, rgba(15,180,183,.10), transparent 80%),
+    linear-gradient(140deg,var(--studio-bg-top),var(--studio-bg-bottom));
+}
+body.light{
+  --studio-bg-top:#f5f7ff;
+  --studio-bg-bottom:#e9f0fb;
+  --studio-ink:#1b2a49;
+  --studio-soft:#627392;
+  --studio-panel:#ffffff;
+  --studio-panel-2:#f2f5ff;
+  --studio-edge:#d7e1f2;
+  --studio-blue:#465bbb;
+  --studio-aqua:#107c85;
+  --studio-mango:#b46c15;
+  --studio-pink:#bc4c82;
+  --studio-mango-ink:#ffffff;
+  --studio-glow:rgba(96,127,223,.12);
+  --studio-shadow:0 16px 36px rgba(57,87,139,.13);
+  --studio-ring:rgba(45,67,108,.10);
+  --studio-track:rgba(114,136,189,.08);
+  --bg:#eef3fc;
+  --surface:#fff;
+  --raised:#f3f6fc;
+  --ink:#1b2a49;
+  --muted:#627392;
+  --edge:#d6e0f0;
+  --accent:#9c5d0f;
+  --accent-ink:#fff;
+  --arena:#edf5ff;
+  color:#1b2a49;
+  background:
+    radial-gradient(ellipse 60% 66% at -4% 9%,rgba(114,161,245,.22),transparent 72%),
+    radial-gradient(ellipse 52% 49% at 105% 2%,rgba(252,179,151,.2),transparent 75%),
+    radial-gradient(ellipse 65% 50% at 49% 116%,rgba(88,197,192,.13),transparent 75%),
+    linear-gradient(140deg,#f9faff,#eaf1fb);
+}
+
+/* A compact real wordmark: never reintroduce the removed EVENT LIVE branding. */
+.studio-mark{display:inline-flex;align-items:center;gap:9px;min-width:0;user-select:none;pointer-events:none}
+.studio-mark-symbol{
+  display:grid;place-items:center;width:38px;height:38px;flex:none;
+  border-radius:12px;color:#291d0e;font-size:24px;line-height:1;
+  background:linear-gradient(145deg,#ffe5a1,#fac073 55%,#ed946d);
+  box-shadow:0 3px 17px rgba(255,181,89,.25),inset 0 1px 1px rgba(255,255,255,.65);
+}
+.studio-mark-text{display:flex;flex-direction:column;gap:1px;line-height:1;letter-spacing:.04em;color:var(--ink)}
+.studio-mark-text strong{font-family:var(--studio-display);font-weight:1000;font-size:15px;letter-spacing:.045em}
+.studio-mark-text small{font-weight:900;font-size:9px;letter-spacing:.29em;color:var(--studio-aqua)}
+body.presentation .studio-mark{display:none}
+.topbar-v20{
+  border:1px solid var(--studio-ring);
+  border-radius:20px;min-height:52px;padding:8px 12px;
+  background:linear-gradient(120deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 42%,rgba(255,255,255,.045)),var(--surface);
+  box-shadow:0 9px 31px rgba(3,10,29,.18),inset 0 1px 0 rgba(255,255,255,.09);
+}
+body.light .topbar-v20{
+  background:linear-gradient(115deg,rgba(255,255,255,1),rgba(250,252,255,.9));
+  border-color:#e0e7f3;box-shadow:0 8px 27px rgba(62,91,146,.12),inset 0 1px 0 #fff;
+}
+.topbar-v20 .header-start{gap:12px}
+.topbar-v20 .toolbar{gap:7px}
+.topbar-v20 .icon-tool{
+  width:41px;height:41px;min-width:41px;min-height:41px;
+  border-radius:13px;color:var(--ink);
+  background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.025));
+  border:1px solid var(--studio-ring);
+  box-shadow:0 3px 9px rgba(2,9,30,.11),inset 0 1px 0 rgba(255,255,255,.11);
+  transition:transform .16s ease, box-shadow .16s ease, color .16s ease, background .16s ease;
+}
+body.light .topbar-v20 .icon-tool{background:#f8faff;border-color:#d9e3f2}
+.topbar-v20 .icon-tool:hover,.topbar-v20 .icon-tool:focus-visible{
+  color:var(--studio-aqua);border-color:color-mix(in srgb,var(--studio-aqua),transparent 37%);
+  background:color-mix(in srgb,var(--studio-aqua),var(--raised) 90%);
+  box-shadow:0 5px 18px var(--studio-glow),inset 0 1px rgba(255,255,255,.15);
+  transform:translateY(-1px);
+}
+.topbar-v20 .new-tool{
+  color:#30200b;border:1px solid #f1d294;
+  background:linear-gradient(145deg,#ffe5a4,#ffc574);
+  box-shadow:0 7px 19px rgba(251,190,96,.22),inset 0 1px rgba(255,255,255,.6);
+}
+.topbar-v20 .new-tool:hover,.topbar-v20 .new-tool:focus-visible{
+  color:#30200b;background:linear-gradient(145deg,#fff0c7,#ffd18a);border-color:#ffdeaa;
+}
+body.light .topbar-v20 .new-tool{color:#30200b;background:linear-gradient(145deg,#ffdc93,#ffc172)}
+.ui-hover-tooltip{border-radius:11px;background:#15213a;border-color:#7893bf;font-size:12px;letter-spacing:.01em}
+
+/* Showy broadcast console with predictable V22 grid geometry. */
+#stage{
+  border:1px solid color-mix(in srgb,var(--studio-blue),var(--studio-edge) 72%);
+  border-radius:25px;
+  padding:clamp(9px,1vw,16px);
+  gap:clamp(6px,1vh,12px);
+  box-shadow:0 22px 65px rgba(0,4,24,.25),inset 0 1px 0 rgba(255,255,255,.09);
+  background:
+    radial-gradient(ellipse 45% 42% at 85% -14%,rgba(118,119,241,.15),transparent 83%),
+    radial-gradient(ellipse 35% 36% at -5% 100%,rgba(19,198,199,.07),transparent 83%),
+    linear-gradient(150deg,#172342 0%,#111c33 54%,#101a31 100%);
+}
+body.light #stage{
+  background:
+    radial-gradient(ellipse 48% 38% at 94% -6%,rgba(125,153,239,.16),transparent 80%),
+    linear-gradient(147deg,#ffffff,#fcfdff 48%,#f5f8fe 100%);
+  box-shadow:0 18px 42px rgba(54,83,137,.14),inset 0 1px 0 white;
+  border-color:#dbe3f2;
+}
+.event-head{padding:2px 3px 7px;gap:15px}
+.event-heading .eyebrow,#modeLabel{
+  display:inline-flex;align-items:center;gap:7px;
+  border-radius:999px;padding:5px 11px;
+  background:rgba(94,226,213,.12);color:#8df3e3;
+  border:1px solid rgba(111,235,219,.19);
+  letter-spacing:.12em;font-weight:900;font-size:10px;
+}
+.event-heading #modeLabel::before{content:"";width:7px;height:7px;border-radius:50%;background:#65e7d2;box-shadow:0 0 0 3px rgba(101,231,210,.14),0 0 11px rgba(101,231,210,.55)}
+body.light .event-heading .eyebrow,body.light #modeLabel{color:#087c82;background:#e1f6f4;border-color:#c1e9e6}
+body.light .event-heading #modeLabel::before{background:#199b96;box-shadow:0 0 0 3px #17b5ad17}
+.event-heading h1,#eventHeading{
+  font-family:var(--studio-display);font-weight:1000;letter-spacing:-.052em;
+  font-size:clamp(24px,2.65vw,40px);line-height:1.02;
+  text-transform:none;
+  text-shadow:0 4px 28px rgba(8,16,38,.15);
+}
+.event-heading #eventPurpose,#eventPurpose{color:#f9cf96;font-size:clamp(12px,1.28vw,17px);font-weight:720;letter-spacing:.02em;margin-top:6px}
+body.light .event-heading #eventPurpose{color:#995a22}
+.stats{gap:9px}
+.stats .stat-tile{
+  min-width:98px;padding:8px 13px;border-radius:16px;
+  border:1px solid var(--studio-ring);
+  border-top:3px solid var(--studio-aqua);
+  background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.035)),var(--studio-panel-2);
+  box-shadow:0 8px 22px rgba(2,10,28,.12),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.stats .stat-tile:last-child{border-top-color:var(--studio-mango)}
+.stats .stat-tile b{font:1000 clamp(20px,2vw,29px)/1.02 var(--studio-display);font-variant-numeric:tabular-nums;letter-spacing:-.05em;color:var(--ink)}
+.stats .stat-tile span{font:800 10px/1.2 var(--studio-ui);letter-spacing:.075em;color:var(--muted);text-transform:uppercase}
+.stats .stat-tile:hover{border-color:color-mix(in srgb,var(--studio-aqua),var(--edge) 60%);box-shadow:0 6px 22px var(--studio-glow)}
+body.light .stats .stat-tile{background:linear-gradient(130deg,#fff,#f4f7ff);border-color:#dfe7f4;border-top-color:#1ba9a6}
+body.light .stats .stat-tile:last-child{border-top-color:#f0a147}
+
+/* Theater-like stage frame. Never change the canvas' absolute sizing or renderer z-index. */
+.arena-wrap,#arenaWrap{
+  border:1px solid rgba(131,159,226,.5);border-radius:21px;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 18%,rgba(62,118,194,.18),transparent 75%),
+    linear-gradient(160deg,#0e2540,#0b182d 85%);
+  box-shadow:0 12px 38px rgba(0,5,19,.29),inset 0 0 0 1px rgba(255,255,255,.045),inset 0 0 45px rgba(19,81,136,.08);
+  overflow:hidden;
+}
+body.light .arena-wrap{
+  border-color:#b9cfe8;
+  background:radial-gradient(ellipse at 50% 12%,#fff 0%,transparent 66%),linear-gradient(155deg,#eef7ff,#dbeaf8);
+  box-shadow:0 8px 24px rgba(35,84,143,.13),inset 0 0 0 1px rgba(255,255,255,.8);
+}
+.arena-tag{
+  top:9px;left:10px;padding:5px 10px;border-radius:999px;
+  background:rgba(8,23,43,.8);border:1px solid rgba(255,210,112,.35);
+  color:#ffda94;letter-spacing:.13em;font-weight:950;font-size:9px;
+  box-shadow:0 3px 12px rgba(0,0,0,.2);
+}
+body.light .arena-tag{color:#936013;border-color:#e0bd74;background:rgba(255,253,245,.9)}
+
+/* Sidebar acts as a coherent broadcast info deck; existing V22 layout stays intact. */
+.result-bar,#resultBar,#roundSection,.actions{
+  border:1px solid rgba(133,159,218,.24);border-radius:19px;
+  background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.024) 62%),var(--studio-panel);
+  box-shadow:0 7px 20px rgba(3,10,31,.16),inset 0 1px 0 rgba(255,255,255,.09);
+}
+body.light .result-bar,body.light #resultBar,body.light #roundSection,body.light .actions{
+  background:linear-gradient(140deg,#fff,#f8faff);
+  border-color:#dbe4f2;
+  box-shadow:0 8px 22px rgba(45,83,146,.09),inset 0 1px 0 #fff;
+}
+.result-bar{padding:12px 15px;gap:6px}
+.result-meta{font-size:10px;letter-spacing:.11em;font-weight:850;gap:9px}
+#resultLabel{color:var(--studio-aqua)}
+body.light #resultLabel{color:#07888d}
+#roundStatus{font-weight:800;color:var(--muted)}
+#result{
+  color:var(--ink);font-family:var(--studio-display);font-weight:1000;letter-spacing:-.04em;
+  font-size:clamp(19px,2.15vw,32px);line-height:1.14;text-shadow:none;
+  overflow-wrap:anywhere;
+}
+#resultPrize{color:#ffcd80;font-weight:820}
+body.light #resultPrize{color:#9c5d12}
+#roundSection{padding:10px 11px;min-height:0;overflow:hidden}
+.round-head{margin-bottom:6px;gap:6px}
+.round-head b,#roundHeading{font:1000 clamp(16px,1.48vw,22px)/1.1 var(--studio-display);color:var(--ink);letter-spacing:-.04em}
+#roundCount{color:#ffd38a;font-weight:950}
+body.light #roundCount{color:#9d6117}
+#roundBalls{gap:5px;min-height:0}
+.winner{border-radius:12px;min-width:0;gap:3px}
+.winner.filled{
+  padding:3px 2px 5px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+}
+body.light .winner.filled{background:linear-gradient(180deg,#f3f7ff,#fff);box-shadow:inset 0 0 0 1px #e6edf7}
+.winner.empty{opacity:.78}
+.winner .winner-art{width:min(100%,clamp(41px,7.2vh,78px));max-height:100%}
+.winner .name{font-size:clamp(10px,1.45vh,14px);font-weight:800;line-height:1.16;color:var(--ink)}
+.winner .prize{font-size:clamp(9px,1.3vh,12px)}
+
+.actions{grid-template-columns:1fr 1fr;padding:8px;gap:7px}
+.actions #draw{grid-column:1/-1;min-height:49px;border-radius:13px;
+  font:1000 clamp(13px,1.4vw,18px)/1.05 var(--studio-ui);
+  letter-spacing:.01em;color:#30200b;
+  background:linear-gradient(130deg,#ffe4aa 0%,#ffcf80 38%,#ffb768 75%,#ff997d 100%);
+  border:1px solid rgba(255,243,192,.9);
+  box-shadow:0 7px 24px rgba(253,158,100,.23),inset 0 1px 0 rgba(255,255,255,.64);
+  transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;
+}
+.actions #draw:not(:disabled):hover,.actions #draw:not(:disabled):focus-visible{
+  transform:translateY(-1px);filter:brightness(1.07);box-shadow:0 10px 27px rgba(253,158,100,.31);
+}
+.actions #draw:disabled{filter:saturate(.55);opacity:.58;box-shadow:none}
+#draw:not(:disabled)::after{border-color:rgba(48,32,11,.25);background:rgba(48,32,11,.08);color:#30200b}
+.actions #autoDraw,.actions #undo{
+  min-height:37px;border-radius:12px;
+  background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.01));
+  border:1px solid var(--studio-ring);
+  color:var(--ink);font:800 12px/1.1 var(--studio-ui);
+}
+body.light .actions #autoDraw,body.light .actions #undo{background:linear-gradient(145deg,#fff,#eff4fd);border-color:#d8e3f3}
+#status{font-size:10px;letter-spacing:.02em;color:var(--muted);padding:0 8px;text-align:left}
+
+/* Festive but usable game chooser & setup; no new controls added. */
+dialog{border:1px solid var(--studio-edge);border-radius:23px;box-shadow:0 35px 110px rgba(1,7,22,.55);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(4,9,24,.76);backdrop-filter:blur(5px)}
+body.light dialog{border-color:#d0dbed;box-shadow:0 28px 95px rgba(38,61,115,.24)}
+.dialog-top{background:linear-gradient(115deg,rgba(111,115,245,.12),rgba(255,255,255,.02));border-bottom:1px solid var(--edge)}
+.dialog-top h2{font:1000 clamp(23px,2.6vw,30px)/1.1 var(--studio-display);letter-spacing:-.04em}
+.dialog-top button[data-close]{min-width:35px;min-height:35px;border-radius:10px}
+.setup-tabs{gap:7px}
+.setup-tabs button{border-radius:12px;font-weight:850;background:var(--raised);border:1px solid var(--edge);color:var(--muted)}
+.setup-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--studio-aqua);background:color-mix(in srgb,var(--studio-aqua) 10%,var(--raised));box-shadow:inset 0 -3px 0 var(--studio-aqua)}
+label input,label select,label textarea,.file-card input,.file-card select{border-radius:11px;min-height:39px;border:1px solid var(--edge)}
+.mode-options{gap:9px}
+.mode-options button,.mode-gift{
+  min-height:86px;border-radius:15px;
+  display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;
+  align-content:center;align-items:center;column-gap:9px;
+  padding:10px;
+  background:linear-gradient(125deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+  border:1px solid var(--studio-ring);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  text-align:left;
+}
+body.light .mode-options button,body.light .mode-gift{background:linear-gradient(140deg,#fff,#f0f5ff);border-color:#dbe5f2}
+.mode-options button::before,.mode-gift::before{
+  grid-column:1;grid-row:1/span 2;display:grid;place-items:center;
+  width:39px;height:39px;border-radius:12px;font-size:21px;
+  background:linear-gradient(135deg,rgba(106,189,255,.18),rgba(142,111,255,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.mode-options button[data-mode="wheel"]::before{content:"🎡"}
+.mode-options button[data-mode="ball"]::before{content:"🎱"}
+.mode-options button[data-mode="duck"]::before{content:"🦆"}
+.mode-options button[data-mode="line"]::before{content:"✂️"}
+.mode-options button[data-mode="circle"]::before{content:"🎯"}
+.mode-gift::before{content:"🎁"}
+.mode-options button b,.mode-gift b{grid-column:2;grid-row:1;font:900 13px/1.16 var(--studio-ui);color:var(--ink)}
+.mode-options button small,.mode-gift small{grid-column:2;grid-row:2;font:650 11px/1.3 var(--studio-ui);color:var(--muted)}
+.mode-options button:hover,.mode-gift:hover{transform:translateY(-1px);border-color:var(--studio-aqua);box-shadow:0 7px 22px rgba(33,99,158,.12)}
+.mode-options button[aria-pressed="true"]{border-color:var(--studio-mango);box-shadow:inset 0 0 0 1px var(--studio-mango),0 5px 16px rgba(255,193,107,.14)}
+.mode-options button[aria-pressed="true"]::before{background:linear-gradient(125deg,rgba(251,177,106,.3),rgba(247,99,168,.16))}
+.file-card,.record,.setup-notice{border-radius:15px}
+.dialog-bottom button.primary,.file-actions button.primary{border-radius:11px;font-weight:850}
+
+/* Winner celebration: keep exact V22 winner-visuals structure and sizing. */
+.winner-spotlight{background:radial-gradient(ellipse at center,rgba(23,56,96,.94),rgba(5,13,27,.96));}
+body.light .winner-spotlight{background:radial-gradient(ellipse at center,rgba(244,249,255,.97),rgba(226,239,251,.96));}
+.spotlight-card{border-radius:21px;background:radial-gradient(ellipse at 50% 0,rgba(255,205,122,.12),transparent 52%);}
+.spotlight-kicker{font-weight:950;letter-spacing:.17em;color:#ffd081}
+body.light .spotlight-kicker{color:#a86b18}
+#spotlightContinue{border-radius:999px}
+
+/* Modal and visual enhancements never alter V22 special game arrangements. */
+#stage.is-batch .result-bar{display:none}
+#stage.is-batch #roundSection{overflow:hidden}
+#stage.is-dual .dual-panel{background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),var(--studio-panel);border-color:var(--studio-ring);border-radius:17px}
+body.light #stage.is-dual .dual-panel{background:linear-gradient(150deg,#fff,#eff5ff);border-color:#cad9ee}
+#stage.is-dual .dual-panel-head h2{font-family:var(--studio-display);font-weight:1000}
+#stage.is-dual .dual-state{border-radius:999px}
+#stage.is-batch .actions{grid-template-columns:minmax(0,1fr) auto auto}
+#stage.is-batch .actions #draw{grid-column:auto}
+
+/* Keep existing V22 desktop areas for non-batch and non-dual to prevent canvas regression. */
+@media(min-width:985px) and (min-height:610px){
+  body:not(.presentation) #stage:not(.unconfigured):not(.is-batch):not(.is-ball):not(.is-dual){
+    grid-template-columns:minmax(0,1fr) clamp(310px,23.6vw,365px);
+    grid-template-rows:auto minmax(110px,.36fr) auto auto auto;
+    grid-template-areas:"head head" "arena result" "arena round" "arena actions" "arena status";
+    gap:10px 13px;
+  }
+  body:not(.presentation) #stage:not(.unconfigured):not(.is-batch):not(.is-ball):not(.is-dual) #roundBalls{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .result-bar{text-align:left;justify-items:start}
+}
+
+@media(max-width:984px){
+  .studio-mark-symbol{width:32px;height:32px;font-size:19px}
+  .studio-mark-text strong{font-size:13px}
+  .studio-mark-text small{font-size:8px}
+  #stage{padding:9px;gap:6px;border-radius:18px}
+  .stats .stat-tile{min-width:60px;padding:6px 8px}
+  .stats .stat-tile b{font-size:17px}
+  .result-bar{padding:9px 12px}
+  #roundSection{padding:7px 9px}
+  .actions{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+  .actions #draw{grid-column:auto;min-height:40px}
+  .actions #autoDraw,.actions #undo{min-height:40px}
+}
+@media(max-width:690px){
+  .raffle-app{padding:5px;gap:5px}
+  .studio-mark{gap:5px}
+  .studio-mark-symbol{display:none}
+  .studio-mark-text strong{font-size:11px}
+  .studio-mark-text small{font-size:7px}
+  .topbar-v20{padding:5px 7px;min-height:38px;border-radius:13px}
+  .topbar-v20 .toolbar{gap:3px}
+  .topbar-v20 .icon-tool{width:33px;height:33px;min-width:33px;min-height:33px;border-radius:9px}
+  .topbar-v20 .icon-tool svg{width:17px;height:17px}
+  .event-heading h1,#eventHeading{font-size:clamp(19px,5vw,30px)}
+  .event-heading #eventPurpose,#eventPurpose{font-size:11px}
+  .stats .stat-tile b{font-size:15px}
+  .stats .stat-tile span{font-size:8px}
+  .arena-wrap{border-radius:12px}
+  .result-bar,#roundSection,.actions{border-radius:12px}
+  .actions{padding:5px}
+  .actions #draw{font-size:12px}
+  .mode-options button,.mode-gift{min-height:76px;grid-template-columns:32px minmax(0,1fr);padding:7px;column-gap:7px}
+  .mode-options button::before,.mode-gift::before{width:31px;height:31px;font-size:17px;border-radius:10px}
+  .mode-options button b,.mode-gift b{font-size:11px}
+  .mode-options button small,.mode-gift small{font-size:10px}
+}
+@media(max-width:390px){
+  .studio-mark-text{display:none}
+  .topbar-v20 .icon-tool{width:30px;height:32px;min-width:30px;min-height:32px}
+  .topbar-v20 .toolbar{gap:2px}
+  .event-heading #eventPurpose{font-size:10px}
+  .actions #draw{padding:5px 6px}
+}
+@media(max-height:560px){
+  .topbar-v20{min-height:32px;padding:3px 5px}
+  .studio-mark{display:none}
+  .topbar-v20 .icon-tool{width:30px;height:30px;min-width:30px;min-height:30px}
+  #stage{padding:5px;gap:4px}
+  .event-head{padding-bottom:2px}
+  .event-heading h1,#eventHeading{font-size:clamp(16px,3.8vh,23px)}
+  .event-heading #eventPurpose{font-size:10px;margin-top:1px}
+  .stats .stat-tile{padding:3px 6px}
+  .result-bar{padding:7px 8px}
+  #roundSection{padding:5px 6px}
+  .actions{padding:4px;gap:4px}
+  .actions #draw{min-height:32px}
+  .actions #autoDraw,.actions #undo{min-height:30px}
+  .winner .winner-art{width:min(100%,clamp(32px,7.5vh,54px))}
+}
+body.presentation .topbar-v20{min-height:31px;padding:4px}
+body.presentation #stage{padding:5px;gap:5px;border-radius:10px}
+body.presentation .actions{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:5px}
+body.presentation .actions #draw{grid-column:auto;min-height:36px}
+@media(prefers-reduced-motion:reduce){
+  .topbar-v20 .icon-tool,.actions #draw,.mode-options button,.mode-gift{transition:none!important;transform:none!important}
+}
+
+/* On short phones reclaim space for the game rather than the surrounding dashboard. */
+@media(max-width:420px) and (max-height:650px){
+  .raffle-app{padding:3px;gap:3px}
+  .topbar-v20{min-height:33px;padding:2px 4px}
+  .topbar-v20 .icon-tool{width:29px;height:29px;min-width:29px;min-height:29px}
+  #stage{padding:5px;gap:3px;border-radius:12px}
+  .event-head{padding:0;gap:3px}
+  .event-heading h1,#eventHeading{font-size:clamp(16px,5vw,21px);line-height:1}
+  .event-heading #eventPurpose,#eventPurpose{font-size:9px;margin-top:2px}
+  .event-heading .eyebrow,#modeLabel{font-size:8px;padding:2px 6px}
+  .stats{gap:3px}
+  .stats .stat-tile{min-width:45px;padding:2px 4px;border-radius:8px;border-top-width:2px}
+  .stats .stat-tile b{font-size:13px}
+  .stats .stat-tile span{font-size:7px}
+  .result-bar{padding:5px 7px;gap:0}
+  .result-meta{font-size:8px;gap:6px}
+  #result{font-size:15px;line-height:1.06}
+  #roundSection{padding:3px 5px;border-radius:9px}
+  .round-head{margin-bottom:2px;font-size:9px}
+  .round-head b,#roundHeading{font-size:12px}
+  .winner{gap:0}
+  .winner .winner-art{width:min(100%,clamp(28px,6vh,39px))}
+  .winner .name{font-size:9px;line-height:1.05}
+  .winner .ordinal,.winner .finish-rank{font-size:7px;line-height:1}
+  .winner.empty .name{font-size:8px}
+  .actions{padding:3px;gap:3px;border-radius:9px}
+  .actions #draw,.actions #autoDraw,.actions #undo{min-height:31px;font-size:10px;padding:3px 5px;border-radius:8px}
+  #draw:not(:disabled)::after{font-size:8px;padding:1px 3px;margin-left:3px}
+  #status{font-size:8px;line-height:1;padding:0 2px}
+}

@@ -168,14 +168,15 @@
     $('undoPair').disabled = !!busy || !summary?.canUndo;
     for (const id of ['setupGift', 'filesGift', 'newGift']) $(id).disabled = !!busy;
     for (const id of ['saveSession', 'savePresetFile', 'saveNames', 'exportPairs']) if ($(id)) $(id).disabled = !state || (id === 'exportPairs' && !state.pairs.length);
-    $('status').textContent = storageWarning || (busy ? 'Manual draw · wait for the gift to open.' : s ? 'Each person gives once and receives once. No self-pairing.' : 'Paste names in Setup. No spreadsheet needed.');
+    $('status').textContent = storageWarning || (busy ? 'Manual draw · wait for the gift to open.' : s ? 'A little Christmas magic with every gift.' : 'Paste names in Setup. No spreadsheet needed.');
     renderPairs(s);
+    document.dispatchEvent(new CustomEvent('gift-exchange:state', { detail: { completed: s?.phase === 'complete', state: s?.phase === 'complete' ? s : null } }));
     requestAnimationFrame(() => { fitName($('giverName')); fitName($('receiverName')); });
   }
 
   function cancelAnimation() {
     drawToken++; loadToken++; clearTimeout(drawTimer); drawTimer = 0; busy = null;
-    audioCall('stopAll');
+    audioCall('stopEffectsOnly');
   }
   function draw(role) {
     if (busy) return;
@@ -206,6 +207,7 @@
     try {
       const carried = state.config.mode === 'continuous' && state.pairs.length < state.participants.length;
       state = E.advance(state); persist(); render();
+      if (state.phase === 'complete') { document.dispatchEvent(new CustomEvent('gift-exchange:finished', { detail: { state } })); }
       if (carried) {
         const card = $('giverCard'); card.classList.remove('is-carrying');
         void card.offsetWidth; card.classList.add('is-carrying');
@@ -216,7 +218,7 @@
   }
   function undo() {
     if (busy || !state || !E.canUndo(state)) return;
-    try { state = E.undo(state); audioCall('stopAll'); persist(); render(); toast('The last selection was undone. You can draw again.'); }
+    try { state = E.undo(state); audioCall('stopEffectsOnly'); persist(); render(); toast('The last selection was undone. You can draw again.'); }
     catch (error) { toast(error.message); }
   }
 
@@ -227,7 +229,7 @@
   function openSetup() {
     if (busy) return;
     loadToken++;
-    audioCall('stopAll');
+    audioCall('stopPreview');
     const c = state?.config || DEFAULT_CONFIG;
     $('giftEvent').value = c.eventName; $('giftPurposeInput').value = c.purpose;
     $('giftMode').value = c.mode; $('giftDuration').value = String(c.duration);
@@ -257,7 +259,7 @@
       }
       state = sameRoster ? E.validate({ ...state, config: created.config }) : created;
       audioPrefs = draftAudio(); pairPage = 0;
-      audioCall('stopAll'); audioCall('configure', audioSettings());
+      audioCall('stopEffectsOnly'); audioCall('configure', audioSettings());
       persist(); closeDialog('setupDialog'); render();
       toast(sameRoster ? 'Settings updated. Your existing pairs are preserved.' : 'Ready to begin. Draw the giver first.');
     } catch (error) { $('setupError').textContent = error.message; }
@@ -315,7 +317,7 @@
     let data;
     try { data = JSON.parse(text.replace(/^\uFEFF/, '')); }
     catch { throw Error('This is not valid JSON. Choose a saved Monito / Monita setup or session.'); }
-    if (data?.format !== FORMAT || data?.version !== 1) throw Error('Choose an Event Live Monito / Monita setup or session file saved from this page.');
+    if (data?.format !== FORMAT || data?.version !== 1) throw Error('Choose a Monito / Monita setup or session saved from this page.');
     let imported;
     if (data.type === 'session') imported = E.validate(data.state);
     else if (data.type === 'setup' && Array.isArray(data.names)) imported = E.create(data.config, data.names);
@@ -384,12 +386,12 @@
   $('drawGiver').onclick = () => draw('giver'); $('drawReceiver').onclick = () => draw('receiver');
   $('nextPair').onclick = advance; $('undoPair').onclick = undo;
   $('setupGift').onclick = openSetup; $('newGift').onclick = newGift;
-  $('filesGift').onclick = () => { if (!busy) { audioCall('stopAll'); if ($('fileStatus')) $('fileStatus').textContent = ''; openDialog('filesDialog'); } };
+  $('filesGift').onclick = () => { if (!busy) { audioCall('stopPreview'); if ($('fileStatus')) $('fileStatus').textContent = ''; openDialog('filesDialog'); } };
   $('closeFiles').onclick = () => closeDialog('filesDialog');
   $('filesDialog').addEventListener('close', () => { loadToken++; });
   $('setupForm').addEventListener('submit', applySetup);
   $('cancelSetup').onclick = () => closeDialog('setupDialog');
-  $('setupDialog').addEventListener('close', () => { loadToken++; audioCall('stopAll'); audioCall('configure', audioSettings()); });
+  $('setupDialog').addEventListener('close', () => { loadToken++; audioCall('stopPreview'); audioCall('configure', audioSettings()); });
   $('giftNames').addEventListener('input', updateNamesCount);
   $('giftVolume').addEventListener('input', () => previewSound('volume'));
   $('giftSound').addEventListener('change', () => previewSound('spin'));

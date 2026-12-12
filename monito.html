@@ -5,26 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b211b">
   <meta name="description" content="A live Monito / Monita gift exchange. Draw the giver, reveal the receiver, and keep every pair together.">
-  <title>Event Live | Monito / Monita</title>
-  <link rel="stylesheet" href="raffle.css">
+  <title>Monito / Monita | Christmas Gift Exchange</title>
   <link rel="stylesheet" href="monito.css">
+  <link rel="stylesheet" href="monito-finale.css">
 </head>
 <body data-phase="empty" data-busy="false">
   <div class="christmas-frame" aria-hidden="true">
-    <svg class="christmas-garland" viewBox="0 0 1440 62" preserveAspectRatio="none">
-      <defs><g id="pineSprig"><path d="M0 5 112 20"/><path d="m13 7 15-15m-3 16 19-16m-3 19L62-5M57 13 78-2M75 15 94 1M92 18l17-9M17 8 29 23m7-12 14 17m3-15 14 18m4-15 15 17m3-15 15 15"/></g></defs>
-      <path class="garland-bough" d="M-20 1Q160 37 340 7T700 7t360 0t400 0"/>
-      <g class="pine-needles"><use href="#pineSprig" x="-8" y="-2"/><use href="#pineSprig" x="108" y="7"/><use href="#pineSprig" x="226" y="5"/><use href="#pineSprig" x="345" y="-1"/><use href="#pineSprig" x="462" y="1"/><use href="#pineSprig" x="580" y="7"/><use href="#pineSprig" x="699" y="3"/><use href="#pineSprig" x="817" y="-2"/><use href="#pineSprig" x="935" y="1"/><use href="#pineSprig" x="1052" y="7"/><use href="#pineSprig" x="1170" y="4"/><use href="#pineSprig" x="1287" y="-1"/><use href="#pineSprig" x="1400" y="-2"/></g>
-      <path class="light-wire" d="M-15 9Q150 47 320 13T660 13t340 0t340 0t200 0"/>
-      <g class="garland-lights"><ellipse cx="50" cy="22" rx="3" ry="5"/><ellipse cx="169" cy="29" rx="3" ry="5"/><ellipse cx="289" cy="18" rx="3" ry="5"/><ellipse cx="409" cy="1" rx="3" ry="5"/><ellipse cx="529" cy="11" rx="3" ry="5"/><ellipse cx="649" cy="18" rx="3" ry="5"/><ellipse cx="769" cy="30" rx="3" ry="5"/><ellipse cx="889" cy="23" rx="3" ry="5"/><ellipse cx="1009" cy="10" rx="3" ry="5"/><ellipse cx="1129" cy="1" rx="3" ry="5"/><ellipse cx="1249" cy="12" rx="3" ry="5"/><ellipse cx="1369" cy="23" rx="3" ry="5"/></g>
-    </svg>
+    <img class="christmas-garland" src="assets/christmas/garland.svg" alt="">
+    <div class="christmas-stars"></div>
+    <img class="winter-village" src="assets/christmas/winter-village.svg" alt="">
   </div>
   <canvas id="giftSnow" class="gift-snow" aria-hidden="true"></canvas>
   <main id="giftApp" class="gift-app">
     <header class="gift-nav">
-      <a href="index.html" class="gift-brand" aria-label="Event Live home">
-        <span class="gift-brand-mark" aria-hidden="true">✦</span>
-        <span>EVENT<span class="gift-brand-live">LIVE</span></span>
+      <a href="index.html" class="gift-brand" aria-label="Back to home">
+        <span class="gift-brand-mark" aria-hidden="true"><img src="assets/christmas/wreath.svg" alt=""></span>
+        <span class="gift-brand-wordmark">MONITO / MONITA<small>Christmas Gift Exchange</small></span>
       </a>
       <nav class="gift-toolbar" aria-label="Event controls">
         <button id="setupGift" type="button" class="nav-button setup-button" aria-label="Set up gift exchange" title="Event, names and draw settings">
@@ -47,8 +43,9 @@
 
     <div class="gift-workspace">
       <header class="gift-event">
+        <img class="event-holly" src="assets/christmas/holly.svg" alt="" aria-hidden="true">
         <div class="gift-event-copy">
-          <p class="gift-eyebrow">THE CHRISTMAS GIFT EXCHANGE</p>
+          <p class="gift-eyebrow">A CHRISTMAS GIFT EXCHANGE</p>
           <h1 id="giftTitle">Monito / Monita</h1>
           <p id="giftPurpose">A little Christmas magic for everyone.</p>
         </div>
@@ -76,7 +73,7 @@
             <div class="gift-visual">
               <div class="gift-present" aria-hidden="true">
                 <div class="gift-shadow"></div>
-                <div class="gift-body"><i class="gift-seam"></i></div>
+                <div class="gift-body"><i class="gift-seam"></i><span class="present-tag">With love</span></div>
                 <div class="gift-lid"><div class="gift-bow"><i></i><i></i><b></b></div></div>
                 <span class="gift-spark spark-one">✦</span><span class="gift-spark spark-two">✦</span><span class="gift-spark spark-three">✧</span>
               </div>
@@ -96,7 +93,7 @@
             <div class="gift-visual">
               <div class="gift-present" aria-hidden="true">
                 <div class="gift-shadow"></div>
-                <div class="gift-body"><i class="gift-seam"></i></div>
+                <div class="gift-body"><i class="gift-seam"></i><span class="present-tag">With love</span></div>
                 <div class="gift-lid"><div class="gift-bow"><i></i><i></i><b></b></div></div>
                 <span class="gift-spark spark-one">✦</span><span class="gift-spark spark-two">✦</span><span class="gift-spark spark-three">✧</span>
               </div>
@@ -108,7 +105,7 @@
         </div>
 
         <footer class="pair-actions">
-          <p class="pair-rule"><span aria-hidden="true">✓</span> Everyone gives once and receives once. No self-pairing.</p>
+          <p class="pair-rule"><span aria-hidden="true">✦</span> A little joy in every gift.</p>
           <div class="pair-action-buttons">
             <button id="undoPair" type="button" class="undo-button" disabled title="Undo the latest selection or pair"><span aria-hidden="true">↶</span> Undo</button>
             <button id="nextPair" type="button" class="next-button" disabled>Next pair <span aria-hidden="true">→</span></button>
@@ -117,7 +114,7 @@
       </section>
 
       <aside class="gift-history" aria-labelledby="pairsHeading">
-        <header class="history-header"><div><p class="gift-eyebrow">THE GIFT LIST</p><h2 id="pairsHeading">Revealed pairs</h2></div><span class="history-mark" aria-hidden="true">↗</span></header>
+        <header class="history-header"><div><p class="gift-eyebrow">THE GIFT LIST</p><h2 id="pairsHeading">Revealed pairs</h2></div><span class="history-mark" aria-hidden="true"><img src="assets/christmas/holly.svg" alt=""></span></header>
         <div class="pairs-content">
           <ol id="pairsList" class="pairs-list" aria-live="polite" aria-label="Revealed gift exchange pairs"></ol>
           <div id="pairsEmpty" class="pairs-empty"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 17h24v17H8zM6 11h28v7H6zM20 11v23"/><path d="M20 11c-9 0-11-10-5-8 4 1 5 8 5 8Zm0 0c9 0 11-10 5-8-4 1-5 8-5 8Z"/></svg><p>Your gift pairs will appear here.</p><span>GIVER <b>→</b> RECIPIENT</span></div>
@@ -126,8 +123,17 @@
       </aside>
     </div>
 
-    <footer class="gift-footer"><p id="status" role="status" aria-live="polite">Add names to begin.</p><div class="gift-footer-tools"><button id="snowGift" type="button" aria-label="Turn snow off" title="Gentle snow" aria-pressed="true"><span aria-hidden="true">❄</span><span class="footer-tool-label">Snow</span></button><button id="stopGiftAudio" type="button" aria-label="Stop all music and sound" title="Stop all music and sound"><span aria-hidden="true">■</span><span class="footer-tool-label">Stop sound</span></button><a class="gift-back" href="raffle.html">← Raffle</a></div><span class="gift-footer-note">CHRISTMAS EDITION · V13</span></footer>
+    <footer class="gift-footer"><p id="status" role="status" aria-live="polite">Add names to begin.</p><div class="gift-footer-tools"><button id="snowGift" type="button" aria-label="Snowfall settings" title="Adjust snowfall" aria-expanded="false" aria-controls="snowPanel"><span aria-hidden="true">❄</span><span class="footer-tool-label">Snowfall</span><span id="snowSummary">Medium</span><span class="snow-chevron" aria-hidden="true">⌃</span></button><button id="stopGiftAudio" type="button" aria-label="Stop all music and sound" title="Stop all music and sound"><span aria-hidden="true">■</span><span class="footer-tool-label">Stop sound</span></button><a class="gift-back" href="raffle.html">← Raffle</a></div><span class="gift-footer-note">MERRY CHRISTMAS · MADE TO GIVE</span></footer>
   </main>
+
+  <section id="snowPanel" class="snow-panel" role="region" aria-labelledby="snowHeading" hidden>
+    <header class="snow-panel-head"><div><p class="gift-eyebrow">LET IT SNOW</p><h2 id="snowHeading">Set the Christmas mood</h2></div><button id="snowClose" type="button" aria-label="Close snowfall settings">×</button></header>
+    <div class="snow-presets" role="group" aria-label="Snowfall amount"><button type="button" data-snow-preset="off">Off</button><button type="button" data-snow-preset="light">Light</button><button type="button" data-snow-preset="medium">Medium</button><button type="button" data-snow-preset="heavy">Heavy</button></div>
+    <label class="snow-density-label" for="snowDensity"><span>Snow density</span><output id="snowDensityOut" for="snowDensity">60%</output></label>
+    <input id="snowDensity" type="range" min="0" max="100" step="1" value="60">
+    <div class="snow-range-labels" aria-hidden="true"><span>A few flakes</span><span>A winter wonderland</span></div>
+    <p id="snowStatus" role="status" aria-live="polite">Medium snowfall. Changes appear immediately.</p>
+  </section>
 
   <dialog id="setupDialog" class="gift-dialog setup-dialog" aria-labelledby="setupHeading">
     <form id="setupForm" class="gift-dialog-form">
@@ -180,6 +186,7 @@
   <script src="christmas-audio.js"></script>
   <script src="monito-engine.js"></script>
   <script src="monito-christmas.js"></script>
+  <script src="monito-finale.js"></script>
   <script src="monito.js"></script>
 </body>
 </html>

@@ -24,7 +24,7 @@ function nextSide(){const p=pending();return p?(p.entry?'prize':'participant'):s
 function sideLabel(s){return drawSideWord(s)}
 let revealRecord=null, revealGroup=null, activeDrawSide=null, drawPhase='idle';
 function awaitingReveal(record){return record===revealRecord||!!revealGroup?.has(record)}
-let state,busy=false,roundPage=0,histPage=0,lastError='',scene=null,W=1,H=1,dpr=1,theme={ink:'#fff',arena:'#111b2a',muted:'#aab9cc',accent:'#ffd36b'},renderQueued=false;
+let state,busy=false,roundPage=0,histPage=0,viewedRound=null,lastRenderedState=null,lastError='',scene=null,W=1,H=1,dpr=1,theme={ink:'#fff',arena:'#111b2a',muted:'#aab9cc',accent:'#ffd36b'},renderQueued=false;
 function restore(){const saved=storage.get(KEY);if(saved?.state?.c&&Array.isArray(saved.state.history)&&Array.isArray(saved.state.pool)&&Array.isArray(saved.state.prizes)){state=saved.state;state.c.dualSequence=validSequence(state.c.dualSequence);state.pending=state.pending||null;state.roundLimits=historicalLimits(state);fill(state.c,ruleFields);fill(saved.audio,audioFields);return}const old=storage.get('eventlive_raffle_v1');if(old?.state?.c){try{const c={...config(),...old.state.c};if(c.mode==='slot'||!['wheel','ball','duck','line','circle'].includes(c.mode))c.mode='ball';const s=old.state,starts=(s.rounds||[]).map(r=>r.length).filter(Number.isInteger);let r=0;const history=s.history.map((x,i)=>{while(r+1<starts.length&&i>=starts[r+1])r++;return {...x,round:r+1}});state={c,pool:s.pool,prizes:s.prizes,goal:s.goal,history,round:Math.max(1,starts.length),roundStart:starts.at(-1)||0};fill(c,ruleFields);fill(old.config,['voice']);const v=localStorage.getItem('event_volume');if(v!==null)$('volume').value=v;return}catch(e){console.warn('Previous session could not be restored',e)}}state=emptySession();fill(state.c,ruleFields)}
 function save(){if(!storage.set(KEY,{state,audio:audioConfig()}))lastError='Local storage unavailable. Export results before leaving.'}
 function remaining(){return Math.max(0,Math.min(state.goal-state.history.length,state.c.repeat?Infinity:state.pool.length,state.c.type==='dual'?state.prizes.length:Infinity))}
@@ -50,16 +50,16 @@ function captureAppearance(entry,prize=null,side='participant'){
 }
 function showWinnerDetail(record){
  const a=appearanceOf(record),arts=[WinnerVisuals.element(record.entry.name,a)];
- if(record.prize)arts.push(WinnerVisuals.element(record.prize.name,{...a,color:a.prizeColor||a.color,colorIndex:a.prizeColorIndex||0}));
+ if(record.prize)arts.push(WinnerVisuals.element(record.prize.name,{...a,color:a.prizeColor||a.color,colorIndex:a.prizeColorIndex||0},{caption:'PRIZE'}));
  $('detailVisual').replaceChildren(...arts);$('detailName').textContent=record.entry.name;$('detailPrize').textContent=record.prize?'Prize · '+record.prize.name:'';openDialog('detailDialog');
 }
 
 function historicalLimits(s){const limits={};for(const x of s.history)if(x.round<s.round)limits[x.round]=(limits[x.round]||0)+1;return limits}
 function roundEntries(){return state.history.slice(state.roundStart)}
 function completeRound(){return roundEntries().length>=capacity()||!remaining()}
-function slotsPerPage(){return innerWidth<600&&innerHeight>530?6:6}
-function updateSetup(){const c=config(),names=lines(c.names),n=c.kind==='number'?(Number(c.count)>0?integer(c.count,1,10000):0):names.length;$('numberBox').hidden=c.kind!=='number';$('nameBox').hidden=c.kind==='number';$('prizes').hidden=c.type!=='dual';$('sequenceBox').hidden=c.type!=='dual';$('target').disabled=c.type==='dual';$('target').parentElement.hidden=c.type==='dual';$('targetAuto').hidden=c.type!=='dual';$('targetAuto').textContent=lines(c.prizeText).length+' prizes';for(const b of document.querySelectorAll('[data-step=target]'))b.disabled=c.type==='dual';$('targetHint').textContent=c.type==='dual'?`Automatic: ${lines(c.prizeText).length} prizes.`:'Total winners across all rounds.';$('mode').disabled=c.type==='dual';$('modeChooser').hidden=c.type==='dual';for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===c.mode));$('modeHint').textContent=c.mode==='duck'?'One start, one shared river. The first N finishers complete the round. All ducks start level at the left line.':c.mode==='line'?'Ropes are cut one by one. Up to 24 featured.':c.mode==='circle'?'The whole ring rotates clockwise. Its opening stays the same size from start to finish. Real collisions decide the last N survivors in one round.':'Every eligible entry has an equal chance.';$('info').textContent=`${n.toLocaleString()} participants${c.kind==='name'?' · '+(names.length-new Set(names).size)+' duplicate labels':''}${c.type==='dual'?' · '+lines(c.prizeText).length+' prizes (automatic winner target)':''}`;const physical=c.type==='single'&&c.mode==='circle';$('durationLabel').textContent=physical?'Finish condition':'Animation duration (seconds)';$('duration').hidden=physical;$('duration').disabled=physical;$('circleFinish').hidden=!physical;$('durationNote').hidden=!physical;$('circleFinish').textContent='Last '+(Number(c.batch)||1)+' inside win';if(physical&&(!Number.isInteger(Number($('duration').value))||Number($('duration').value)<1||Number($('duration').value)>30))$('duration').value='12';updateSequenceLabels(c);updateAudioLabels()}
-const modeNames={wheel:'Wheel of Names',ball:'Bingo Ball Draw',duck:'Duck Race',line:'Line Elimination',circle:'Last Ball Standing'};
+function slotsPerPage(){return 10}
+function updateSetup(){const c=config(),names=lines(c.names),n=c.kind==='number'?(Number(c.count)>0?integer(c.count,1,10000):0):names.length;$('numberBox').hidden=c.kind!=='number';$('nameBox').hidden=c.kind==='number';$('prizes').hidden=c.type!=='dual';$('sequenceBox').hidden=c.type!=='dual';$('target').disabled=c.type==='dual';$('target').parentElement.hidden=c.type==='dual';$('targetAuto').hidden=c.type!=='dual';$('targetAuto').textContent=lines(c.prizeText).length+' prizes';for(const b of document.querySelectorAll('[data-step=target]'))b.disabled=c.type==='dual';$('targetHint').textContent=c.type==='dual'?`Automatic: ${lines(c.prizeText).length} prizes.`:'Total winners across all rounds.';$('mode').disabled=c.type==='dual';$('modeChooser').hidden=c.type==='dual';for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===c.mode));$('modeHint').textContent=c.mode==='duck'?'One start, one shared river. The first N finishers complete the round. All ducks start level at the left line.':c.mode==='line'?'Suspended entries swing, ropes are cut and released entries fall. The final attached entry wins. Up to 24 featured from the full eligible list.':c.mode==='circle'?'The whole ring rotates clockwise. Its opening stays the same size from start to finish. Real collisions decide the last N survivors in one round.':'Every eligible entry has an equal chance.';$('info').textContent=`${n.toLocaleString()} participants${c.kind==='name'?' · '+(names.length-new Set(names).size)+' duplicate labels':''}${c.type==='dual'?' · '+lines(c.prizeText).length+' prizes (automatic winner target)':''}`;const physical=c.type==='single'&&c.mode==='circle';$('durationLabel').textContent=physical?'Finish condition':'Animation duration (seconds)';$('duration').hidden=physical;$('duration').disabled=physical;$('circleFinish').hidden=!physical;$('durationNote').hidden=!physical;$('circleFinish').textContent='Last '+(Number(c.batch)||1)+' inside win';if(physical&&(!Number.isInteger(Number($('duration').value))||Number($('duration').value)<1||Number($('duration').value)>30))$('duration').value='12';updateSequenceLabels(c);updateAudioLabels()}
+const modeNames={wheel:'Wheel of Names',ball:'Bingo Ball Draw',duck:'Duck Race',line:'Cut the Rope',circle:'Last Ball Standing'};
 function abbreviate(s,n=12){return s.length<=n?s:s.slice(0,n-1)+'…'}
 function shortBall(s){if(s.length<=7)return s;const w=s.trim().split(/\s+/);return w.length>1?w.map(x=>x[0]).join('').slice(0,5):abbreviate(s,7)}
 function latest(){return state.history.at(-1)}
@@ -67,16 +67,32 @@ function renderResult(){const x=roundEntries().filter(r=>!awaitingReveal(r)).at(
 function fitResult(){for(const [id,max,min] of [['result',Math.min(38,Math.max(17,innerWidth*.038)),12],['resultPrize',Math.min(23,Math.max(12,innerWidth*.023)),10]]){let el=$(id);if(el.hidden)continue;el.style.fontSize=max+'px';const maxHeight=innerWidth>=850&&innerHeight>=540?Math.max(48,$('resultBar').clientHeight*.35):innerHeight<530?32:innerHeight<720?49:76;let n=max;while(el.offsetHeight>maxHeight&&n>min)el.style.fontSize=(--n)+'px'}}
 
 function renderRound(){
- const r=roundEntries().filter(x=>!awaitingReveal(x)),size=slotsPerPage(),cap=capacity(),pages=Math.max(1,Math.ceil(cap/size));
+ const view=Math.max(1,Math.min(state.round,viewedRound??state.round));
+ const current=view===state.round;
+ // Browsing a past round changes only the presentation, never the active draw.
+ const r=current?roundEntries().filter(x=>!awaitingReveal(x)):state.history.filter(x=>Number(x.round||1)===view);
+ const cap=current?capacity():Math.max(r.length,Number(state.roundLimits?.[view])||0);
+ const size=slotsPerPage(),pages=Math.max(1,Math.ceil(cap/size));
  roundPage=Math.min(Math.max(0,roundPage),pages-1);
- const count=Math.min(size,Math.max(0,cap-roundPage*size)),box=$('roundBalls');
- box.style.setProperty('--cols',Math.max(1,Math.min(count,innerWidth<600&&innerHeight>530?3:6)));
+ const count=Math.min(size,Math.max(0,cap-roundPage*size)),box=$('roundBalls'),panel=$('roundSection');
+ // Seven to ten visible entries use horizontal artwork + readable name cards.
+ // Pages are only created once a round exceeds ten entries.
+ // Gallery sizing follows the available room; ten awards per page, with
+ // original colored 3-D winner art. A broad bottom gallery replaces tiny
+ // sidebar mini-cards for groups of seven to ten.
+ const wide=count>=7;
+ panel.classList.remove('is-ten');
+ panel.classList.add('is-auto-fit');
+ panel.dataset.winnerCount=String(count);
+ $('stage').classList.toggle('has-ten-winners',wide);
+ $('stage').classList.toggle('is-winners-wide',wide);
+ box.style.setProperty('--cols',Math.max(1,Math.min(5,count)));
  const fragment=document.createDocumentFragment();
  for(let i=0;i<count;i++){
   const k=roundPage*size+i,record=r[k],el=document.createElement(record?'button':'div');el.className='winner '+(record?'filled':'empty');el.dataset.slot=String(k);
   const a=record?appearanceOf(record):WinnerVisuals.normalize({mode:state.c.type==='dual'?'dual':state.c.mode,color:'#627084',colorIndex:0});
   el.dataset.mode=a.mode;el.dataset.color=a.color;
-  if(record){el.type='button';el.title=record.entry.name+(record.prize?' — '+record.prize.name:'');el.setAttribute('aria-label',`Winner ${k+1}: ${el.title}`);el.onclick=()=>showWinnerDetail(record);}
+  if(record){el.type='button';el.title=record.entry.name+(record.prize?' — '+record.prize.name:'');el.setAttribute('aria-label',`Round ${view} winner ${k+1}: ${el.title}`);el.onclick=()=>showWinnerDetail(record);}
   el.append(WinnerVisuals.element(record?record.entry.name:String(k+1),a,{placeholder:!record}));
   const name=document.createElement('span');name.className='name';name.textContent=record?record.entry.name:'Pending';el.append(name);
   if(record?.rank){const rank=document.createElement('span');rank.className='finish-rank';rank.textContent='FINISH #'+record.rank;el.append(rank);}
@@ -84,8 +100,67 @@ function renderRound(){
   fragment.append(el);
  }
  if(!count){const note=document.createElement('p');note.className='round-empty';note.textContent='Winning entries will appear here.';fragment.append(note);}
- box.replaceChildren(fragment);$('roundHeading').textContent=`Round ${state.round} winners`;$('roundCount').textContent=`${r.length} / ${cap}`;
- $('roundPager').hidden=pages<=1;$('roundPageLabel').textContent=`${roundPage+1} / ${pages}`;$('prevRoundPage').disabled=roundPage===0;$('nextRoundPage').disabled=roundPage>=pages-1;fitCards();
+ box.replaceChildren(fragment);
+ $('roundHeading').textContent=`Round ${view} winners`;
+ $('roundCount').textContent=`${r.length} / ${cap}`;
+ $('roundSeen').hidden=current;
+ $('roundHistoryNav').hidden=state.round<2;
+ $('viewedRoundStatus').textContent=`${view} / ${state.round}`;
+ $('previousRound').disabled=view<=1;
+ $('followingRound').disabled=view>=state.round;
+ $('roundPager').hidden=pages<=1;$('roundPageLabel').textContent=`${roundPage+1} / ${pages}`;
+ $('prevRoundPage').disabled=roundPage===0;$('nextRoundPage').disabled=roundPage>=pages-1;
+ fitCards();
+ fitWinnerGallery();
+}
+
+// Fit the largest possible circular art and its full-size label within
+// the actual gallery, not a fixed 6/10 card size. No changes to result IDs,
+// colors, artwork engine, winner selection or saved records.
+function fitWinnerGallery(){
+ const panel=$('roundSection'),host=$('roundBalls');
+ if(!panel?.classList.contains('is-auto-fit'))return;
+ const count=host.children.length;
+ if(!count||host.querySelector('.round-empty'))return;
+ const width=host.clientWidth||panel.clientWidth;
+ const height=host.clientHeight||Math.max(100,panel.clientHeight-45);
+ if(width<1||height<1)return;
+ let best=null;
+ for(let cols=1;cols<=Math.min(count,5);cols++){
+   const rows=Math.ceil(count/cols),gap=width<480?5:width<700?7:10;
+   const cellW=(width-gap*(cols-1))/cols,cellH=(height-gap*(rows-1))/rows;
+   const showPrize=Boolean(host.querySelector('.winner .prize'));
+   const font=Math.max(10,Math.min(19,cellW*.14,cellH*.21));
+   const labelSpace=showPrize?font*3.3+7:font*2.30+6;
+   const art=Math.max(0,Math.min(255,cellW-3,(cellH-labelSpace)*10/9));
+   const score=art-(cols*rows-count)*.85;
+   if(!best||score>best.score+.1)best={cols,rows,gap,font,art,score};
+ }
+ // Four people read better as a true 2 x 2 arrangement, especially
+ // on phones where a single narrow row wastes half the gallery height.
+ if(count===4 && best.cols!==2){
+   const cols=2,rows=2,gap=width<480?5:10;
+   const cellW=(width-gap)/2,cellH=(height-gap)/2;
+   const font=Math.max(11,Math.min(19,cellW*.14,cellH*.19));
+   const showPrize=Boolean(host.querySelector('.winner .prize'));
+   const labelSpace=showPrize?font*3.3+7:font*2.3+6;
+   best={cols,rows,gap,font,art:Math.max(22,Math.min(255,cellW-3,(cellH-labelSpace)*10/9))};
+ }
+ const {cols,rows,gap}=best;
+ const labelFont=best.font,art=Math.max(22,best.art);
+ // Center the last incomplete row without altering winner order.
+ for(const card of host.querySelectorAll('.winner'))card.style.gridColumnStart='';
+ const tail=count%cols;
+ if(tail>0 && count>cols){
+   const first=host.children[count-tail];
+   if(first)first.style.gridColumnStart=String(Math.floor((cols-tail)/2)+1);
+ }
+ host.style.setProperty('--winner-cols',String(cols));
+ host.style.setProperty('--winner-rows',String(rows));
+ host.style.setProperty('--winner-gap',gap+'px');
+ host.style.setProperty('--winner-art-size',Math.floor(art)+'px');
+ host.style.setProperty('--winner-label-size',labelFont.toFixed(1)+'px');
+ panel.dataset.layout=cols+'x'+rows;
 }
 
 function fitCards(){
@@ -93,6 +168,8 @@ function fitCards(){
 }
 
 function render(){
+ // Loading/replacing a session returns the viewer to the newest round.
+ if(lastRenderedState!==state){lastRenderedState=state;viewedRound=null;}
  const c=state.c,r=roundEntries(),left=remaining(),done=completeRound(),dual=c.type==='dual',batch=isBatchMode();
  $('emptyStage').hidden=!isEmpty();$('stage').classList.toggle('unconfigured',isEmpty());$('stage').classList.toggle('is-ball',!dual&&c.mode==='ball');$('stage').classList.toggle('is-batch',batch);
  const title=c.eventName?.trim()||(isEmpty()?'New raffle':'Live Raffle');
@@ -126,7 +203,7 @@ async function freshRaffle() {
  })) return;
  if (busy) return;
  RaffleAudio.stopAll(); EventUI.dismissReveal(); revealRecord=null;drawPhase='idle';activeDrawSide=null;
- state=emptySession(); roundPage=histPage=0; lastError='';
+ state=emptySession(); roundPage=histPage=0; viewedRound=null; lastError='';
  fill(state.c,ruleFields); closeDialog('setupDialog'); save(); render(); preview(); openSetup();
 }
 function keepHistory(c){const next=makeSession(c);if(!state.history.length&&!pending())return next;const old=state.c,changes=ruleFields.filter(k=>!(k==='target'&&c.type==='dual')&&String(old[k]??'')!==String(c[k]??''));if(pending()){if(changes.some(k=>!['eventName','purpose','duration'].includes(k)))throw Error('Finish or cancel the pending dual selection before changing entries or draw rules.');return {...state,c:{...old,eventName:c.eventName,purpose:c.purpose,duration:c.duration}}}if(c.type!==old.type||c.repeat!==old.repeat)throw Error('Changing raffle type or repeat-winner rules requires New Raffle. Existing results have been preserved.');if(next.goal<state.history.length)throw Error('Overall winner target cannot be less than the '+state.history.length+' winners already awarded.');
@@ -138,7 +215,7 @@ function keepHistory(c){const next=makeSession(c);if(!state.history.length&&!pen
  if(sameRoster){const byId=new Map(pool.map(x=>[x.id,x]));const keep=state.pool.map(x=>byId.get(x.id)).filter(Boolean);if(keep.length===pool.length)pool.splice(0,pool.length,...keep)}if(samePrizes){const byId=new Map(prizes.map(x=>[x.id,x]));const keep=state.prizes.map(x=>byId.get(x.id)).filter(Boolean);if(keep.length===prizes.length)prizes.splice(0,prizes.length,...keep)}
  for(const r of history){r.poolIndex=Math.max(0,Math.min(r.poolIndex,next.pool.length-1));r.prizeIndex=r.prize?Math.max(0,Math.min(r.prizeIndex,next.prizes.length-1)):-1}return {...next,pool,prizes,history,round:state.round,roundStart:state.roundStart,roundLimits:historicalLimits(state),pending:null}}
 function applySetup(){if(busy)return;try{const next=keepHistory(config());state=next;roundPage=Math.floor(Math.max(0,roundEntries().length-1)/slotsPerPage());lastError='';stopPreview();closeDialog('setupDialog');save();render();preview()}catch(e){$('setupError').textContent=e.message;if(/Winners per round|Overall winner target|Animation duration|Winner target|repeat-winner rules/i.test(e.message))showSetupTab('rules');else if(/Total numbers|participant|prize|raffle type/i.test(e.message))showSetupTab('entries')}}
-function nextRound(){if(busy||!remaining()||!completeRound())return;state.roundLimits=historicalLimits(state);state.roundLimits[state.round]=roundEntries().length;state.round++;state.roundStart=state.history.length;roundPage=0;lastError='';save();render();preview()}
+function nextRound(){if(busy||!remaining()||!completeRound())return;state.roundLimits=historicalLimits(state);state.roundLimits[state.round]=roundEntries().length;state.round++;state.roundStart=state.history.length;roundPage=0;viewedRound=null;lastError='';save();render();preview()}
 
 function undo(){
  if(busy)return;
@@ -196,12 +273,53 @@ function ballDraw(name,t=1,color=scene?.winner?.color||'#ffd460'){
  rows.forEach((row,i)=>{const m=ctx.measureText(row),ascent=m.actualBoundingBoxAscent||size*.75,descent=m.actualBoundingBoxDescent||size*.04;ctx.fillText(row,x,y+(i-(rows.length-1)/2)*size*1.06+(ascent-descent)/2,maxWidth)});
  return {x,y,radius:r,faceRadius,numeric,fontSize:size,rows,maxWidth,maxHeight,label:value};
 }
-function paint(sc=scene){if(sc?.mode==='dual'){drawDualScene(sc);return}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=theme.arena;ctx.fillRect(0,0,W,H);if(!sc||W<2||H<2)return;const t=sc.t??0;if(sc.mode==='wheel'||sc.mode==='dual'){const layouts=wheelLayout(sc.mode==='dual');layouts.forEach((p,i)=>{const a=sc.angles[i]||0;drawWheel(sc.bitmaps[i],p.x,p.y,p.r,a,sc.mode==='dual'?(i?'PRIZE':'PARTICIPANT'):'')});if(sc.poolCount>160&&sc.mode==='wheel')text(`${sc.poolCount.toLocaleString()} entries · full pool included`,W/2,H-6,9,theme.muted,W-10)}else if(sc.mode==='ball'){if(sc.ballRevealed)sc.resultLayout=ballDraw(sc.display||sc.winner?.name||'?',1,sc.resultAppearance?.color||sc.winner?.color);else drawBallMachine(sc,t)}else if(sc.mode==='duck')raceDraw(sc,t);else if(sc.mode==='line')lineDraw(sc,t);else circleDraw(sc,t)}
+// A drawing error must never leave an empty black canvas with no explanation.
+// Retain the rest of the page and show a useful, readable recovery screen.
+const canvasDrawWarnings = new Set();
+function paintFallback(sc,error){
+ const mode=sc?.mode||'raffle',message=error?.message||String(error);
+ const key=mode+':'+message;
+ if(!canvasDrawWarnings.has(key)){console.error('[Raffle] '+mode+' drawing failed:',error);canvasDrawWarnings.add(key)}
+ try{
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#16334a');bg.addColorStop(1,'#10243c');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#ffe3a0';ctx.font='800 '+Math.max(17,Math.min(27,W*.032))+'px system-ui';
+  ctx.fillText('Game animation needs refreshing',W/2,H*.40,Math.max(20,W-32));
+  ctx.fillStyle='#d1e1f2';ctx.font='650 '+Math.max(11,Math.min(16,W*.02))+'px system-ui';
+  ctx.fillText('Replace the matching raffle scripts from the V22 patch.',W/2,H*.52,Math.max(20,W-32));
+  const note=document.getElementById('status');if(note)note.textContent='Animation could not render: '+message;
+ }catch(fallbackError){console.warn('[Raffle] Could not draw recovery message',fallbackError)}
+}
+function paint(sc=scene){
+ try{
+  if(sc?.mode==='dual'){drawDualScene(sc);return}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=theme.arena;ctx.fillRect(0,0,W,H);
+  if(!sc||W<2||H<2)return;
+  const t=sc.t??0;
+  if(sc.mode==='wheel'||sc.mode==='dual'){
+   const layouts=wheelLayout(sc.mode==='dual');
+   layouts.forEach((p,i)=>{const a=sc.angles[i]||0;drawWheel(sc.bitmaps[i],p.x,p.y,p.r,a,sc.mode==='dual'?(i?'PRIZE':'PARTICIPANT'):'')});
+   if(sc.poolCount>160&&sc.mode==='wheel')text(`${sc.poolCount.toLocaleString()} entries · full pool included`,W/2,H-6,9,theme.muted,W-10);
+  }else if(sc.mode==='ball'){
+   if(sc.ballRevealed)sc.resultLayout=ballDraw(sc.display||sc.winner?.name||'?',1,sc.resultAppearance?.color||sc.winner?.color);
+   else drawBallMachine(sc,t);
+  }else if(sc.mode==='duck'){raceDraw(sc,t);window.DuckCameraUI?.sync(sc)}
+  else if(sc.mode==='line'){
+   // Cut the Rope is drawn by the same frame renderer at rest, during the cut,
+   // and after a resize. No automatic timer is required to show ready cards.
+   if(!window.RaffleRope||typeof window.drawLineScene!=='function')throw Error('Cut the Rope module is missing');
+   lineDraw(sc,t);
+  }else circleDraw(sc,t);
+ }catch(error){paintFallback(sc,error)}
+}
 function resize(){const rect=$('arenaWrap').getBoundingClientRect();W=Math.max(1,rect.width-2);H=Math.max(1,rect.height-2);dpr=Math.min(devicePixelRatio||1,1.75);const w=Math.max(1,Math.round(W*dpr)),h=Math.max(1,Math.round(H*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}paint();fitDualValues();fitCards();EventUI.fitReveal()}
 function samples(pool,winner,mode){if(mode==='duck'||mode==='circle')return [...pool];const max=gameLimits[mode]||24;const others=pool.filter(x=>x.id!==winner?.id);return shuffle([...(winner?[winner]:[]),...shuffle(others).slice(0,max-(winner?1:0))])}
 function newScene(winner=null,prize=null,options={}){
  const c=state.c,mode=c.type==='dual'?'dual':c.mode;
- const sc={mode,t:0,winner:mode==='circle'?null:winner,poolCount:state.pool.length,winnerTarget:options.winnerTarget??Math.max(1,roundTarget()),winners:options.winners||(winner?[winner]:[])};
+ const sc={mode,t:0,durationSeconds:integer(c.duration,1,30),winner:mode==='circle'?null:winner,poolCount:state.pool.length,winnerTarget:options.winnerTarget??Math.max(1,roundTarget()),winners:options.winners||(winner?[winner]:[])};
+ if(mode==='duck')sc.duckCamera=window.DuckCameraUI?.createState()||{mode:'large',follow:true,y:0};
  if(mode==='wheel'||mode==='dual'){
   sc.bitmaps=[wheelBitmap(state.pool)];sc.angles=[0];
   if(mode==='dual'){
@@ -209,14 +327,35 @@ function newScene(winner=null,prize=null,options={}){
    if(p?.entry)sc.angles[0]=endAngle(state.pool,p.entry);
    if(p?.prize)sc.angles[1]=endAngle(state.prizes,p.prize);
   }
- }else if(mode==='ball'){sc.display='';sc.durationSeconds=integer(c.duration,1,30);sc.shown=[...state.pool];initBallMachine(sc,sc.shown,winner)}
+ }else if(mode==='ball'){sc.display='';sc.shown=[...state.pool];initBallMachine(sc,sc.shown,winner)}
  else if(mode==='circle'){
   sc.shown=[...state.pool];initCircleScene(sc,{seed:random(4294967295)});
  }else{sc.shown=samples(state.pool,winner,mode);gameScene(sc)}
  return sc;
 }
-function preview(){if(isEmpty()){scene=null;paint();syncRaceTools();return}scene=newScene();const last=roundEntries().at(-1);if(scene.mode==='ball'&&last){scene.display=last.entry.name;scene.winner=last.entry;scene.resultAppearance=appearanceOf(last);scene.ballRevealed=true;scene.t=1}paint();syncRaceTools()}
-function animate(winner,prize,side='both'){const old=scene;scene=newScene(winner,prize);syncRaceTools();const sc=scene,ms=integer(state.c.duration,1,30)*1000;const end=sc.mode==='dual'?[side==='prize'?null:endAngle(state.pool,winner),side==='participant'?null:endAngle(state.prizes,prize)]:sc.mode==='wheel'?[endAngle(state.pool,winner)]:[];if(sc.mode==='dual'&&old?.mode==='dual'&&pending()){if(side==='prize')sc.angles[0]=endAngle(state.pool,pending().entry);if(side==='participant')sc.angles[1]=endAngle(state.prizes,pending().prize);}const started=performance.now();return new Promise((resolve,reject)=>{function step(now){try{const t=Math.min(1,(now-started)/ms),ease=1-Math.pow(1-t,3);sc.t=t;if(end.length)sc.angles=end.map((v,i)=>v===null?sc.angles[i]:v-TAU*5*(1-ease));if(sc.mode==='ball'&&t===1)sc.display=winner.name;if(sc.mode==='duck'||sc.mode==='line'||sc.mode==='circle')sc.t=t;paint(sc);if(t<1)requestAnimationFrame(step);else resolve()}catch(e){reject(e)}}requestAnimationFrame(step)})}
+function preview(){
+ if(isEmpty()){scene=null;paint();syncRaceTools();return}
+ try{
+  scene=newScene();
+  // The winner remains in Round Winners; the stage is always a ready drum.
+  paint();syncRaceTools();
+ }catch(error){
+  scene={mode:state.c.mode,t:0,shown:[...state.pool],poolCount:state.pool.length};
+  paintFallback(scene,error);
+ }
+}
+function animate(winner,prize,side='both'){const old=scene;scene=newScene(winner,prize);syncRaceTools();const sc=scene,ms=integer(state.c.duration,1,30)*1000;const end=sc.mode==='dual'?[side==='prize'?null:endAngle(state.pool,winner),side==='participant'?null:endAngle(state.prizes,prize)]:sc.mode==='wheel'?[endAngle(state.pool,winner)]:[];if(sc.mode==='dual'&&old?.mode==='dual'&&pending()){if(side==='prize')sc.angles[0]=endAngle(state.pool,pending().entry);if(side==='participant')sc.angles[1]=endAngle(state.prizes,pending().prize);}const started=performance.now();return new Promise((resolve,reject)=>{function step(now){try{const t=Math.min(1,(now-started)/ms),ease=1-Math.pow(1-t,3);sc.t=t;if(end.length)sc.angles=end.map((v,i)=>v===null?sc.angles[i]:v-TAU*5*(1-ease));if(sc.mode==='ball'&&t===1)sc.display=winner.name;if(sc.mode==='duck'||sc.mode==='line'||sc.mode==='circle')sc.t=t;paint(sc);playPhysicalContacts(sc);if(t<1)requestAnimationFrame(step);else resolve()}catch(e){reject(e)}}requestAnimationFrame(step)})}
+// Consume simulation events only on the active draw path. Repaints stay silent.
+function playPhysicalContacts(sc){
+ if(sc.mode==='ball'&&sc.ballMachine){
+  const impact=RaffleBallMachine.consumeImpacts(sc.ballMachine);
+  if(impact.count>0)RaffleAudio.impact(impact.strength,'lotto');
+ }else if(sc.mode==='line'&&sc.ropeScene){
+  for(const event of RaffleRope.consumeEvents(sc.ropeScene)){
+   if(event.type==='cut')RaffleAudio.impact(event.strength,'rope-cut');
+  }
+ }
+}
 // Audio settings are live; previews and actual draws share the same mixer.
 function stopPreview(){RaffleAudio.stopPreview();musicSync(false)}
 function musicSync(start=false){RaffleAudio.configure(audioConfig());RaffleAudio.musicSync(start,state.c.type==='dual'?'dual':state.c.mode)}
@@ -229,6 +368,7 @@ function audioPreviewOptions(){return {mode:read('type')==='dual'?'dual':read('m
 function announce(x){RaffleAudio.speak(`Winner: ${x.entry.name}${x.prize?'. Prize: '+x.prize.name:''}`)}
 function syncRaceTools(){
  $('arenaWrap').dataset.game=state?.c.type==='dual'?'dual':state?.c.mode||'wheel';
+ window.DuckCameraUI?.sync(scene);
 }
 function revealTarget(slot){return $('roundBalls').querySelector(`[data-slot="${slot}"] .winner-art`)}
 function commitPair(entry,prize,poolIndex,prizeIndex){
@@ -236,7 +376,7 @@ function commitPair(entry,prize,poolIndex,prizeIndex){
  if(!state.c.repeat)state.pool.splice(poolIndex,1);
  if(prize)state.prizes.splice(prizeIndex,1);
  state.pending=null;state.history.push(rec);revealRecord=rec;
- roundPage=Math.floor((roundEntries().length-1)/slotsPerPage());
+ viewedRound=null;roundPage=Math.floor((roundEntries().length-1)/slotsPerPage());
  // Save the selected result before presenting it, so a reload cannot lose a winner.
  save();render();return rec;
 }
@@ -253,7 +393,7 @@ function commitBatch(entries,run){
  for(const r of records)run.committed.add(r.entry.id);
  if(!state.c.repeat)state.pool=state.pool.filter(entry=>!incoming.has(entry.id));
  state.history.push(...records);run.records.push(...records);revealRecord=null;for(const record of records)revealGroup?.add(record);
- roundPage=Math.floor((roundEntries().length-1)/slotsPerPage());save();render();
+ viewedRound=null;roundPage=Math.floor((roundEntries().length-1)/slotsPerPage());save();render();
 }
 function animateDuckRound(run){
  const winners=shuffle(state.pool).slice(0,run.target);
@@ -335,7 +475,7 @@ async function draw(auto=false){
    const slot=roundEntries().length-1;drawPhase='revealing';render();
    RaffleAudio.reveal({complete:completeRound(),mode:dual?'dual':state.c.mode});announce(rec);
    await EventUI.reveal({name:entry.name,prize:prize?.name,appearance:rec.appearance,label:`WINNER ${slot+1} · ROUND ${state.round}`,note:completeRound()?'Round complete · congratulations!':'Congratulations!',target:()=>revealTarget(slot)});
-   if(scene?.mode==='ball'){scene.display=entry.name;scene.resultAppearance=rec.appearance;scene.ballRevealed=true;paint(scene)}
+   if(scene?.mode==='ball')preview();
    revealRecord=null;landedSlot=slot;drawPhase='preparing';render();
    $('roundBalls').querySelector(`[data-slot="${slot}"]`)?.classList.add('just-awarded');
    if(i<count-1)await new Promise(resolve=>setTimeout(resolve,350));
@@ -361,19 +501,23 @@ function renderHistory(){
 }
 function exportCsv(){const esc=s=>'"'+String(s??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Event','Purpose','Round','Winner','Prize'],...state.history.map(r=>[state.c.eventName,state.c.purpose,r.round,r.entry.name,r.prize?.name])];const u=URL.createObjectURL(new Blob(['\ufeff',rows.map(r=>r.map(esc).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='raffle-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 // Events are registered after initialization; mode changes cannot leave a half-built scene.
-restore();hydrateSession(state);try{document.body.classList.toggle('light',localStorage.getItem('event_theme')==='light')}catch{}getTheme();$('theme').textContent=document.body.classList.contains('light')?'☾':'☀';updateSetup();render();preview();resize();save();
+restore();hydrateSession(state);try{document.body.classList.toggle('light',localStorage.getItem('event_theme')==='light')}catch{}getTheme();$('theme').setAttribute('aria-label',document.body.classList.contains('light')?'Switch to dark mode':'Switch to light mode');$('theme').dataset.tip=document.body.classList.contains('light')?'Switch to Dark Mode':'Switch to Light Mode';updateSetup();render();preview();resize();save();
 RaffleAudio.onStatus(message=>{$('audioStatus').textContent=message;$('audioStatus').dataset.playing=String(/playing|preview|listening/i.test(message)&&!/stopped|enable|muted|off/i.test(message))});
-new ResizeObserver(resize).observe($('arenaWrap'));window.addEventListener('resize',()=>{if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;renderRound();fitResult();resize()})});
+new ResizeObserver(resize).observe($('arenaWrap'));
+new ResizeObserver(()=>requestAnimationFrame(fitWinnerGallery)).observe($('roundSection'));window.addEventListener('resize',()=>{if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;renderRound();fitResult();resize()})});
 for(const b of document.querySelectorAll('[data-setup-tab]'))b.onclick=()=>showSetupTab(b.dataset.setupTab);$('toggleSetup').onclick=()=>openSetup();$('newRaffle').onclick=freshRaffle;$('emptySetup').onclick=()=>openSetup();$('editParticipants').onclick=()=>openSetup(state.c.kind==='name'?'names':'count');$('editTargets').onclick=()=>openSetup('batch');for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>{const el=$(b.dataset.step);if(el.disabled)return;el.value=String(Math.max(1,Math.min(10000,(Number(el.value)||0)+Number(b.dataset.delta))));updateSetup()};$('toggleHistory').onclick=()=>{histPage=Math.max(0,Math.ceil(state.history.length/10)-1);renderHistory();openDialog('historyDialog')};for(const e of document.querySelectorAll('[data-close]'))e.onclick=()=>closeDialog(e.dataset.close);for(const k of ruleFields)$(k).addEventListener('input',updateSetup);for(const k of audioFields)$(k).addEventListener('input',()=>{updateAudioLabels();RaffleAudio.preview(k,audioPreviewOptions());save()});
 $('testSpin').onclick=()=>{updateAudioLabels();RaffleAudio.preview('spin',audioPreviewOptions())};
 $('testSound').onclick=()=>{updateAudioLabels();RaffleAudio.preview('winner',audioPreviewOptions())};
 $('stopSound').onclick=stopPreview;
 $('setupDialog').addEventListener('close',stopPreview);
-$('apply').onclick=applySetup;$('saveTitle').onclick=()=>{if(busy)return;state.c.eventName=$('eventName').value;state.c.purpose=$('purpose').value;save();closeDialog('setupDialog');render()};$('draw').onclick=()=>{if(isEmpty())return openSetup();if(completeRound()){nextRound();if(isBatchMode())return draw(false);return;}return draw(false)};$('autoDraw').onclick=()=>draw(true);$('undo').onclick=undo;$('prevRoundPage').onclick=()=>{roundPage--;renderRound()};$('nextRoundPage').onclick=()=>{roundPage++;renderRound()};$('histPrev').onclick=()=>{histPage--;renderHistory()};$('histNext').onclick=()=>{histPage++;renderHistory()};$('export').onclick=exportCsv;
-$('theme').onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('event_theme',document.body.classList.contains('light')?'light':'dark')}catch{}$('theme').textContent=document.body.classList.contains('light')?'☾':'☀';getTheme();paint()};function applyPresentation(on){
+$('apply').onclick=applySetup;$('saveTitle').onclick=()=>{if(busy)return;state.c.eventName=$('eventName').value;state.c.purpose=$('purpose').value;save();closeDialog('setupDialog');render()};$('draw').onclick=()=>{if(isEmpty())return openSetup();if(completeRound()){nextRound();if(isBatchMode())return draw(false);return;}return draw(false)};$('autoDraw').onclick=()=>draw(true);$('undo').onclick=undo;
+$('previousRound').onclick=()=>{viewedRound=Math.max(1,(viewedRound??state.round)-1);roundPage=0;renderRound()};
+$('followingRound').onclick=()=>{const next=Math.min(state.round,(viewedRound??state.round)+1);viewedRound=next===state.round?null:next;roundPage=0;renderRound()};
+$('prevRoundPage').onclick=()=>{roundPage--;renderRound()};$('nextRoundPage').onclick=()=>{roundPage++;renderRound()};$('histPrev').onclick=()=>{histPage--;renderHistory()};$('histNext').onclick=()=>{histPage++;renderHistory()};$('export').onclick=exportCsv;
+$('theme').onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('event_theme',document.body.classList.contains('light')?'light':'dark')}catch{}$('theme').setAttribute('aria-label',document.body.classList.contains('light')?'Switch to dark mode':'Switch to light mode');$('theme').dataset.tip=document.body.classList.contains('light')?'Switch to Dark Mode':'Switch to Light Mode';getTheme();paint()};function applyPresentation(on){
  document.body.classList.toggle('presentation',on);$('presentationHeading').hidden=!on;
  $('full').setAttribute('aria-pressed',String(on));$('full').setAttribute('aria-label',on?'Exit fullscreen':'Enter fullscreen');
- $('full').title=on?'Exit fullscreen':'Enter fullscreen';
+ $('full').dataset.tip=on?'Exit Fullscreen':'Enter Fullscreen';
  const label=$('full').querySelector('.screen-label');if(label)label.textContent=on?'Exit full screen':'Full screen';
  if(!on&&lastError.startsWith('Expanded view ·')){lastError='';render()}else renderRound();
  fitResult();resize();
@@ -387,6 +531,18 @@ $('full').onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',()=>applyPresentation(!!document.fullscreenElement));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.fullscreenElement&&document.body.classList.contains('presentation')&&!document.querySelector('dialog[open]'))applyPresentation(false)});
+// Host-friendly draw shortcut. Prevent held-key repeats and never steal Space
+// from forms, menus, buttons, overlays, or browser dialogs.
+document.addEventListener('keydown',event=>{
+ if(event.code!=='Space'&&event.key!==' ')return;
+ const target=event.target;
+ if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing||event.defaultPrevented)return;
+ if(document.querySelector('dialog[open]')||$('gamesMenu').open||!$('winnerSpotlight').hidden||busy)return;
+ if(target?.closest?.('button,a,summary,input,textarea,select,[contenteditable="true"],[role="button"],[role="textbox"]'))return;
+ if(!target||!(target===document.body||target===document.documentElement||target.closest?.('main,header,#stage,canvas,section,div')))return;
+ event.preventDefault();
+ if(!$('draw').disabled)$('draw').click();
+});
 
 
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{const m=b.dataset.mode;$('mode').value=m;if(['duck','line'].includes(m)&&Number($('duration').value)<8)$('duration').value=m==='duck'?'15':'12';updateSetup()};
@@ -394,3 +550,7 @@ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{const m=b
 // Compact game navigation; Escape and outside clicks close its menu.
 $('gamesMenu').addEventListener('keydown',event=>{if(event.key==='Escape'){$('gamesMenu').open=false;$('gamesMenu').querySelector('summary').focus()}});
 document.addEventListener('click',event=>{if(!$('gamesMenu').contains(event.target))$('gamesMenu').open=false});
+
+// Recover from styles/fonts finishing after the first canvas measurement.
+window.addEventListener('load',()=>requestAnimationFrame(()=>{try{resize()}catch(error){paintFallback(scene,error)}}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(()=>{try{resize()}catch(error){paintFallback(scene,error)}})});

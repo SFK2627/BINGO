@@ -1,0 +1,51 @@
+EVENT LIVE V10 — FOCUSED CORRECTION AND VALIDATION
+
+Reference behavior
+The supplied video shows a circular rim rotating clockwise with one opening
+that stays the same width, including when only two balls remain. V10 removes
+the V9 widening behavior entirely. The rim and its two opening endpoints now
+rotate rigidly together once per ten seconds. The fixed opening is 0.48 radians.
+
+Last Ball Standing has a natural finish. The setup displays Last ball inside
+wins instead of an animation countdown. Its actual physical survivor is saved,
+then revealed after escaped balls leave the canvas. Existing saved duration
+values remain compatible for other modes and cannot widen the Circle opening.
+
+Focused application QA: 12 groups passed
+- Fixed opening, late elapsed time and rendered rotation: four groups.
+- Natural finish UI and V9 setup/session backup compatibility: three groups.
+- Manual six-winner round and all three Dual orders: four groups.
+- Actual natural Circle draw integration: one group.
+
+Independent physics checks: five groups passed
+- Constant opening and shared endpoint rotation for 120 simulated seconds.
+- Moving rounded endpoint contact without pulling a straddling ball inward.
+- Elastic glancing contact at a rounded endpoint.
+- Fifty natural completions: ten seeds each with 2, 6, 16, 30 and 100 entries.
+- Seeded replay across frame partitions and ignored legacy duration settings.
+
+Specific evidence
+- A controlled stationary-ball fixture retains the same opening at 2.5, 10,
+  60 and 300 simulated seconds. Time alone never declares a winner or removes
+  an entry. This fixture tests persistent geometry, not a normal moving game.
+- The actual draw pipeline completed after 47.12 simulated seconds with a
+  saved legacy duration of one second. The saved winner was the real survivor,
+  with exactly one commit and no upfront selection from the participant pool.
+- Native canvas frames at 30 and 32.5 seconds show the same opening after a
+  quarter turn. The extra concentric guide circles have been removed.
+- All 50 sampled moving games ended through physical exits. Their longest
+  finish was 183.317 simulated seconds. There is no promised maximum duration.
+- V9 setup/session imports retain winners and remaining entries.
+
+Package verification
+JavaScript syntax, 161 unique raffle HTML IDs, 11 linked assets and referenced
+elements passed. The home page, Bingo, Firebase/QR files, Dual module, file
+module, reveal module, audio controller and all 17 WAV assets match V9.
+ZIP contents are byte-checked against the prepared source folder.
+
+Limits
+Checks execute the actual source using accelerated frame timing, DOM/media
+substitutes and native canvas rendering. They are not real-browser layout,
+native fullscreen or physical-speaker tests. Large fields still require more
+processing and can be visually dense. The video itself is not bundled or used
+as an application asset.

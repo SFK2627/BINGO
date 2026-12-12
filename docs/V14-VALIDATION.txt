@@ -1,0 +1,93 @@
+EVENT LIVE V14 — VALIDATION
+===========================
+
+Scope
+-----
+Christmas redesign and controllable snowfall on Monito / Monita, plus the
+reported Duck Race start-size inconsistency and cropped winner head.
+Baseline: EVENT LIVE V13.
+
+Executed focused groups
+-----------------------
+18 actual Monito controller groups:
+Manual giver/recipient phases, continuous carry, duplicate-click protection,
+Undo, save/load, refresh recovery, centered confirmations, English UI and
+unchanged user labels.
+
+4 actual ChristmasAudio/controller groups:
+Preview controls, live levels, draw/reveal/finale, background music and Stop
+cancellation. Audio bytes and the main gift controller remain unchanged.
+
+12 snowfall groups:
+Off/Light/Medium/Heavy, immediate custom density, persistence/migration,
+corrupt/blocked preferences, stable existing particles, foreground rendering,
+dark/light sprites, protected text/control areas, first-frame result protection,
+keyboard/outside/focus-out panel closing, reduced motion and page lifecycle.
+A single bounded animation loop and capped pixel ratio are used.
+
+6 Duck size/render groups:
+44 participants keep one size from ready/countdown through race/finish.
+Camera changes preserve the complete roster and selected finishers.
+Whole-river view fits the field at a separate constant size.
+All eight colors have transparent clearance at every sprite edge, at both
+216x144 and 540x360 resolutions. The actual captured winner uses the same
+name, color and uncropped duck artwork. View changes/resize preserve results.
+
+3 actual Duck camera-controller groups:
+View buttons, saved preferences, pressed state, pan/follow behavior, overview
+pointer selection and hiding camera controls in other modes. No draw/roster
+changes occur when the view changes.
+
+9 raffle round/controller groups:
+First-six in one race; last-four actual physics survivors; shorter final rounds,
+repeat-winner limits, group Undo, selected colors in other modes, both dual
+orders, saved appearance and V12 import compatibility.
+
+8 actual reveal-controller groups:
+Single/dual/group artwork and colors, pagination, cancellation cleanup,
+reduced motion and separation of center-reveal size from winner-tray size.
+
+The above total is 60 passing groups.
+
+Independent source and rendering review
+---------------------------------------
+Monito HTML has unique IDs and working static references. Font and SVG files
+exist locally. All four SVGs parse and their artwork was rendered/inspected.
+The new page owns its reset, forms, dialogs, hidden state and focus styling.
+
+Source review corrected small-button contrast, confirmation overflow in short
+viewports and gift-area allocation at 640x360. Named text/background pairs
+reviewed have a minimum contrast ratio of 4.772:1; reviewed hover gradient
+endpoints are at least 4.5:1.
+
+The Duck review sampled 54 native-renderer frames: 44 numbered and 44 long-name
+entries across desktop, portrait and short-landscape arenas. No label overlap,
+missing camera-visible labels or labels outside the river bounds were found.
+The toolbar/header review led to an arena-height container query and reserved
+canvas header area. These are source/native-renderer checks, not browser layout.
+
+Protected files
+---------------
+Byte comparisons preserve the Bingo app, Bingo/shared raffle audio, all 26 WAV
+assets, the gift pairing engine/controller, Christmas audio module, Circle
+physics, Firebase configuration, database rules and QR files.
+
+Release gate
+------------
+All 17 root JavaScript modules pass Node syntax checks. Three HTML pages pass
+unique-ID, static DOM-ID, local-reference and inline-script audits. Local CSS
+asset references resolve. Font binaries are unmodified local Fraunces originals
+with their SIL Open Font License included in fonts/FRAUNCES-OFL.txt.
+
+Every archived file is compared byte-for-byte to the release folder and the ZIP
+is checked for CRC errors before delivery.
+
+Limits
+------
+Testing uses production modules with native canvas and controlled DOM/media/
+timer substitutes. Real-browser viewport/fullscreen behavior, event-device
+performance and physical-speaker playback were not tested here. Renderer/art
+inspection images are not browser screenshots. The full app includes both
+Large ducks and Whole river views because dozens of large ducks cannot fit
+simultaneously along one short vertical start line.
+

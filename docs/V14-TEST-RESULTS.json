@@ -1,0 +1,733 @@
+{
+  "release": "EVENT LIVE V14",
+  "focused_groups": 60,
+  "passed": true,
+  "checks": [
+    {
+      "report": "ui-monito-controller-results",
+      "groups": 18,
+      "passed": true,
+      "details": {
+        "tests": 18,
+        "passed": true,
+        "environment": "Actual HTML IDs and production scripts with DOM/media/timer substitutes; no real-browser geometry or physical-speaker claim.",
+        "results": [
+          {
+            "name": "strict real-HTML DOM contract and empty manual startup",
+            "passed": true
+          },
+          {
+            "name": "separate giver then receiver, locked states and one commit per repeated click",
+            "passed": true
+          },
+          {
+            "name": "continuous carry is automatic on Next pair and final receiver closes the full chain",
+            "passed": true
+          },
+          {
+            "name": "reload during animation restores the committed name/pair without rerolling",
+            "passed": true
+          },
+          {
+            "name": "title/sound edits preserve completed pairs; roster changes need app confirmation",
+            "passed": true
+          },
+          {
+            "name": "minimum and duplicate validation preserve current state",
+            "passed": true
+          },
+          {
+            "name": "undo reopens the last receiver draw even after continuous carry",
+            "passed": true
+          },
+          {
+            "name": "portable session/setup/TXT/CSV exports and valid session reload",
+            "passed": true
+          },
+          {
+            "name": "TXT import updates draft only; unrelated JSON rejects without mutation",
+            "passed": true
+          },
+          {
+            "name": "sound controls preview immediately and stop on setup close/page leave",
+            "passed": true
+          },
+          {
+            "name": "new gift clears participants and pairs only after centered confirmation",
+            "passed": true
+          },
+          {
+            "name": "mobile pagination, theme, fullscreen and storage failure paths",
+            "passed": true
+          },
+          {
+            "name": "back-forward cache restores committed giver and pair UI without replay or reroll",
+            "passed": true
+          },
+          {
+            "name": "stale imports cannot replace a reset exchange and the latest file selection wins",
+            "passed": true
+          },
+          {
+            "name": "separate Christmas music and effects save, cancel and restore independently",
+            "passed": true
+          },
+          {
+            "name": "Christmas preview routes and main Stop sound are explicit and load stays silent",
+            "passed": true
+          },
+          {
+            "name": "V12 sessions receive backward-compatible silent Christmas defaults",
+            "passed": true
+          },
+          {
+            "name": "English role labels and exported headers preserve user-entered language",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "christmas-controller-integration-results",
+      "groups": 4,
+      "passed": true,
+      "details": {
+        "groups": 4,
+        "passed": true,
+        "results": [
+          "Actual music button, slider, status callback and preview Stop use the real mixer without restarting",
+          "Actual reveal preview retains its source during volume input; cancelling Setup stops sound and restores committed levels",
+          "Actual manual gift sequence keeps background music continuous and chooses the final-completion fanfare",
+          "Main Stop during an animation suppresses its pending reveal; a new manual Draw enables sound again; pagehide cancels everything"
+        ],
+        "method": "Actual monito HTML/controller and ChristmasAudio module with DOM, HTMLAudio and timer substitutes; no browser or speaker playback claim"
+      }
+    },
+    {
+      "report": "snowfall-results",
+      "groups": 12,
+      "passed": true,
+      "details": {
+        "passed": true,
+        "tests": 12,
+        "environment": "Actual production snowfall module; native canvas with controlled DOM/media-query/RAF/storage substitutes. No real-browser geometry claim.",
+        "results": [
+          {
+            "name": "a fresh page starts with clearly visible Medium snow in both themes",
+            "passed": true
+          },
+          {
+            "name": "presets and live slider change density immediately while retaining the same flakes",
+            "passed": true
+          },
+          {
+            "name": "new preferences restore exact custom density and old on/off settings migrate",
+            "passed": true
+          },
+          {
+            "name": "damaged storage and invalid external values cannot break the game decoration",
+            "passed": true
+          },
+          {
+            "name": "snow control panel opens on the slider and closes with Escape, outside click and focus",
+            "passed": true
+          },
+          {
+            "name": "reduced motion keeps a visible still Christmas scene without a continuing loop",
+            "passed": true
+          },
+          {
+            "name": "animation stays single and bounded; hidden pages and pagehide stop it",
+            "passed": true
+          },
+          {
+            "name": "phone rendering caps the pixel ratio and resize preserves existing positions",
+            "passed": true
+          },
+          {
+            "name": "foreground snow excludes visible names/buttons while preserving snow over hidden gift results",
+            "passed": true
+          },
+          {
+            "name": "theme changes repaint the correct contrast without resetting density or adding loops",
+            "passed": true
+          },
+          {
+            "name": "the first reveal frame protects its name card before the opacity transition advances",
+            "passed": true
+          },
+          {
+            "name": "static snow refresh after changed content does not leave a second animation loop",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "duck-size-results",
+      "groups": 6,
+      "passed": true,
+      "details": {
+        "passed": true,
+        "groups": 6,
+        "results": [
+          {
+            "name": "44 ducks keep the same large dimensions before GO, during race and after finishing",
+            "passed": true
+          },
+          {
+            "name": "large camera has persistent roster and whole-field overview without rerolling",
+            "passed": true
+          },
+          {
+            "name": "whole-river option fits the entire lineup at one fixed size",
+            "passed": true
+          },
+          {
+            "name": "all eight duck sprites have transparent clearance around the entire silhouette at both resolutions",
+            "passed": true
+          },
+          {
+            "name": "high resolution winner render retains actual duck identity, color and a full head",
+            "passed": true
+          },
+          {
+            "name": "view changes and resize preserve selected identities and crossing order",
+            "passed": true
+          }
+        ],
+        "method": "Actual production canvas renderer and winner capture/paint, native canvas. No browser geometry claim."
+      }
+    },
+    {
+      "report": "duck-camera-ui-results",
+      "groups": 3,
+      "passed": true,
+      "details": {
+        "passed": true,
+        "groups": 3,
+        "results": [
+          {
+            "name": "view buttons preserve every participant and outcome, set correct pressed state and persist preference",
+            "passed": true
+          },
+          {
+            "name": "pan and follow controls alter camera only, with stable duck dimensions",
+            "passed": true
+          },
+          {
+            "name": "overview click selects the requested field region and explicit non-duck mode hides camera tools",
+            "passed": true
+          }
+        ],
+        "method": "Actual initialized raffle and camera-controller modules; native canvas, DOM/storage substitutes."
+      }
+    },
+    {
+      "report": "raffle-batch-results",
+      "groups": 9,
+      "passed": true,
+      "details": {
+        "pass": true,
+        "groups": 9,
+        "report": [
+          {
+            "name": "one click runs one full six-finisher race with exact matching identities",
+            "pass": true
+          },
+          {
+            "name": "next-round button starts exactly one new run, then group Undo restores that full field",
+            "pass": true
+          },
+          {
+            "name": "short final groups and repeat winners use unique entries inside each race",
+            "pass": true
+          },
+          {
+            "name": "actual physics returns four survivors in one run and saves their exact ball colors",
+            "pass": true
+          },
+          {
+            "name": "target equals full Circle roster resolves everybody once without an elimination",
+            "pass": true
+          },
+          {
+            "name": "wheel, line and Bingo preserve chosen appearance through reveal and persistence",
+            "pass": true
+          },
+          {
+            "name": "dual participant/prize reveals retain each selected wheel-segment color",
+            "pass": true
+          },
+          {
+            "name": "new session import retains every result appearance, finishing rank and group Undo identity",
+            "pass": true
+          },
+          {
+            "name": "V12 backups without appearance still load and keep names, pending selections and results",
+            "pass": true
+          }
+        ],
+        "method": "Actual initialized controller, physical engine, game renderers and file validator; native canvas with accelerated RAF; media and center hold mocked."
+      }
+    },
+    {
+      "report": "review-reveal-results",
+      "groups": 8,
+      "passed": true,
+      "details": {
+        "tests": 8,
+        "passed": true,
+        "environment": "Actual EventUI.reveal and WinnerVisuals modules; production native-canvas artwork with controlled DOM/timer/WebAnimation substitutes. Not a real-browser layout/accessibility test.",
+        "results": [
+          {
+            "name": "one winner uses its own artwork then automatically cleans the reveal after its hold",
+            "passed": true
+          },
+          {
+            "name": "dual reveals participant and prize as two separate correctly colored identities",
+            "passed": true
+          },
+          {
+            "name": "six grouped modes retain six labels, colors and captions in the live reveal",
+            "passed": true
+          },
+          {
+            "name": "more than six winners stay open until confirmed and page without losing identities",
+            "passed": true
+          },
+          {
+            "name": "dismiss during hold settles the old promise and does not clear a later reveal",
+            "passed": true
+          },
+          {
+            "name": "dismiss during entrance skips the hold and leaves no active reveal classes",
+            "passed": true
+          },
+          {
+            "name": "pending selection stays clearly selected and reduced motion avoids a flying translation",
+            "passed": true
+          },
+          {
+            "name": "winner-tray width rules cannot constrain the center reveal artwork",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "report": "christmas-review-results",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "controller_groups": 18,
+        "real_audio_controller_groups": 4,
+        "source_audit": {
+          "unique_HTML_IDs": 89,
+          "snow_presets": [
+            "off",
+            "light",
+            "medium",
+            "heavy"
+          ],
+          "standalone_stylesheet": true,
+          "all_static_controller_and_snow_IDs_present": true,
+          "local_CSS_assets": [
+            "fonts/Fraunces_700Bold.ttf",
+            "fonts/Fraunces_700Bold_Italic.ttf",
+            "assets/christmas/holly.svg",
+            "assets/christmas/wreath.svg"
+          ],
+          "pairing_controller_audio_unchanged": {
+            "monito-engine.js": true,
+            "monito.js": true,
+            "christmas-audio.js": true
+          },
+          "minimum_named_color_pair_contrast": 4.772
+        },
+        "contrasts": [
+          {
+            "label": "Giver button",
+            "foreground": "#fff3d9",
+            "background": "#b93b50",
+            "ratio": 5.014,
+            "hover_ratio": 5.022
+          },
+          {
+            "label": "Recipient button",
+            "foreground": "#fff3d9",
+            "background": "#316f46",
+            "ratio": 5.461,
+            "hover_ratio": 5.483
+          },
+          {
+            "label": "Setup button",
+            "foreground": "#fff4dd",
+            "background": "#bb3d50",
+            "ratio": 4.937,
+            "hover_ratio": 4.944
+          },
+          {
+            "label": "Dark body",
+            "foreground": "#fff5df",
+            "background": "#184331",
+            "ratio": 10.275
+          },
+          {
+            "label": "Dark secondary text",
+            "foreground": "#c5d8be",
+            "background": "#184331",
+            "ratio": 7.391
+          },
+          {
+            "label": "Light body",
+            "foreground": "#244b35",
+            "background": "#fff7e5",
+            "ratio": 9.231
+          },
+          {
+            "label": "Light secondary text",
+            "foreground": "#566c52",
+            "background": "#fff7e5",
+            "ratio": 5.375
+          },
+          {
+            "label": "History giver",
+            "foreground": "#9c3148",
+            "background": "#fbf1d9",
+            "ratio": 6.342
+          },
+          {
+            "label": "History recipient",
+            "foreground": "#275738",
+            "background": "#fbf1d9",
+            "ratio": 7.455
+          },
+          {
+            "label": "Snow status",
+            "foreground": "#56724f",
+            "background": "#fbf1d9",
+            "ratio": 4.772
+          }
+        ],
+        "resolved_review_findings": [
+          "Foreground snow fixes V13 canvas hidden beneath opaque stage panels.",
+          "Snow result protection follows .is-revealed at transition entry even when animated opacity is zero.",
+          "Darkened small button gradient endpoints; hover headroom retained.",
+          "Short-screen confirmation uses compact decoration and internal scroll to keep controls reachable.",
+          "At 640x360 the short layout retains side history; compact <=380-height guidance and result padding protect the draw area."
+        ],
+        "layout_review": {
+          "checked_source_cases": [
+            "1440x900 desktop",
+            "390x844 portrait",
+            "320x568 portrait",
+            "844x390 landscape",
+            "640x360 landscape"
+          ],
+          "main_page": "100dvh grid, minmax(0,1fr) rows, min-height0 inner grids, viewport overflow hidden",
+          "snow_panel": "bounded fixed panel with local scrolling, bottom/max-height rules keep it inside viewport",
+          "presentation_names": "body.presentation custom font size has later mobile and short-height overrides",
+          "method": "Source/cascade arithmetic and code inspection, not actual browser geometry"
+        },
+        "method": "Production controller and audio modules against actual HTML IDs with DOM/media substitutes; source/CSS color-pair arithmetic and static local asset/ID audit. No real-browser, fullscreen, keyboard-device or physical-speaker claim."
+      }
+    },
+    {
+      "report": "duck-review-results",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "scope": "Independent fixed-size Duck camera source review and targeted native-canvas label sampling",
+        "native_label_sample_count": 54,
+        "label_samples": [
+          {
+            "arena_width": 1320,
+            "arena_height": 500,
+            "entries": 44,
+            "labels": "numbers",
+            "progress_samples": [
+              0,
+              0.03,
+              0.09,
+              0.1,
+              0.25,
+              0.5,
+              0.7,
+              0.9,
+              1
+            ],
+            "overlapping_label_frames": 0,
+            "missing_visible_labels": 0,
+            "labels_outside_river": 0,
+            "minimum_duck_size": 70,
+            "maximum_duck_size": 70
+          },
+          {
+            "arena_width": 1320,
+            "arena_height": 500,
+            "entries": 44,
+            "labels": "long names",
+            "progress_samples": [
+              0,
+              0.03,
+              0.09,
+              0.1,
+              0.25,
+              0.5,
+              0.7,
+              0.9,
+              1
+            ],
+            "overlapping_label_frames": 0,
+            "missing_visible_labels": 0,
+            "labels_outside_river": 0,
+            "minimum_duck_size": 70,
+            "maximum_duck_size": 70
+          },
+          {
+            "arena_width": 390,
+            "arena_height": 360,
+            "entries": 44,
+            "labels": "numbers",
+            "progress_samples": [
+              0,
+              0.03,
+              0.09,
+              0.1,
+              0.25,
+              0.5,
+              0.7,
+              0.9,
+              1
+            ],
+            "overlapping_label_frames": 0,
+            "missing_visible_labels": 0,
+            "labels_outside_river": 0,
+            "minimum_duck_size": 50.4,
+            "maximum_duck_size": 50.4
+          },
+          {
+            "arena_width": 390,
+            "arena_height": 360,
+            "entries": 44,
+            "labels": "long names",
+            "progress_samples": [
+              0,
+              0.03,
+              0.09,
+              0.1,
+              0.25,
+              0.5,
+              0.7,
+              0.9,
+              1
+            ],
+            "overlapping_label_frames": 0,
+            "missing_visible_labels": 0,
+            "labels_outside_river": 0,
+            "minimum_duck_size": 50.4,
+            "maximum_duck_size": 50.4
+          },
+          {
+            "arena_width": 844,
+            "arena_height": 180,
+            "entries": 44,
+            "labels": "numbers",
+            "progress_samples": [
+              0,
+              0.03,
+              0.09,
+              0.1,
+              0.25,
+              0.5,
+              0.7,
+              0.9,
+              1
+            ],
+            "overlapping_label_frames": 0,
+            "missing_visible_labels": 0,
+            "labels_outside_river": 0,
+            "minimum_duck_size": 48,
+            "maximum_duck_size": 48
+          },
+          {
+            "arena_width": 844,
+            "arena_height": 180,
+            "entries": 44,
+            "labels": "long names",
+            "progress_samples": [
+              0,
+              0.03,
+              0.09,
+              0.1,
+              0.25,
+              0.5,
+              0.7,
+              0.9,
+              1
+            ],
+            "overlapping_label_frames": 0,
+            "missing_visible_labels": 0,
+            "labels_outside_river": 0,
+            "minimum_duck_size": 48,
+            "maximum_duck_size": 48
+          }
+        ],
+        "sample_timing": "The 54 native label samples ran before the final reserved-header/container-query fix. No broad renderer rerun was performed by this reviewer after that CSS/header adjustment. Final correction was read directly and checked by source arithmetic.",
+        "source_findings": [
+          {
+            "issue": "Short arena camera toolbar overlapped the river header because previous compact CSS used viewport height.",
+            "status": "resolved",
+            "correction": "River header reserves at least 56px where arena space permits; toolbar compacts through arena container queries at 220px and 140px.",
+            "header_allocation_checks": [
+              {
+                "arena_height": 500,
+                "river_top": 60.0,
+                "conservative_toolbar_bottom": 52,
+                "clearance": 8.0
+              },
+              {
+                "arena_height": 360,
+                "river_top": 56,
+                "conservative_toolbar_bottom": 52,
+                "clearance": 4
+              },
+              {
+                "arena_height": 180,
+                "river_top": 56,
+                "conservative_toolbar_bottom": 44,
+                "clearance": 12
+              },
+              {
+                "arena_height": 140,
+                "river_top": 56,
+                "conservative_toolbar_bottom": 37,
+                "clearance": 19
+              },
+              {
+                "arena_height": 100,
+                "river_top": 40.0,
+                "conservative_toolbar_bottom": 37,
+                "clearance": 3.0
+              }
+            ]
+          },
+          {
+            "issue": "Camera could finish centered on a remaining nonwinner.",
+            "status": "resolved",
+            "correction": "Once the target finisher crosses, camera targeting uses that actual selected final finisher."
+          }
+        ],
+        "verified_source_properties": [
+          "Camera controls modify only camera/background and repaint, with no random selection or roster mutation.",
+          "Finisher deduplication and crossing order survive paint/view changes.",
+          "Duck size depends on viewport and selected view, never progress/rank.",
+          "Full-head sprite transform has bounds clearance at low/high resolution, consistent with root six-group size test.",
+          "Overview pointer controls are gated by current focus state, so stale overview bounds cannot pan whole-river view.",
+          "Camera toolbar becomes hidden during the winner reveal."
+        ],
+        "final_source_sha256": {
+          "raffle-games.js": "1ef7f060e80133d15c25fb8cff3b253927214cf292c1e2674397d6fdb313b717",
+          "raffle-duck-camera.js": "a18f2339a3a526faac035b7a2b672c77d03258f4b4f3a57356bd5360ce287fc2",
+          "raffle.js": "622ce89fa77cca066d3c843153af29f1ebc27ef436169b8fa8b135b017fe26cb",
+          "raffle-v14.css": "2c2d2758a576d6b110f1b1f1c1e75b57865fd17813b429a38a3572e17358d7d5"
+        },
+        "method": "Actual production native-canvas label samples plus final source/cascade arithmetic. No real-browser geometry, fullscreen-device or visual-performance claim."
+      }
+    },
+    {
+      "report": "release-audit-results",
+      "passed": true,
+      "details": {
+        "syntax": [
+          "bingo-sound.js",
+          "christmas-audio.js",
+          "circle-physics.js",
+          "firebase-config.js",
+          "monito-christmas.js",
+          "monito-engine.js",
+          "monito.js",
+          "qr-local.js",
+          "raffle-audio.js",
+          "raffle-ball-machine.js",
+          "raffle-dual.js",
+          "raffle-duck-camera.js",
+          "raffle-files.js",
+          "raffle-games.js",
+          "raffle-ui.js",
+          "raffle.js",
+          "winner-visuals.js"
+        ],
+        "html": [
+          {
+            "file": "index.html",
+            "unique_ids": 10,
+            "local_references": 6,
+            "inline_scripts": 3,
+            "static_DOM_ids": "all present"
+          },
+          {
+            "file": "raffle.html",
+            "unique_ids": 165,
+            "local_references": 23,
+            "inline_scripts": 0,
+            "static_DOM_ids": "all present"
+          },
+          {
+            "file": "monito.html",
+            "unique_ids": 89,
+            "local_references": 12,
+            "inline_scripts": 0,
+            "static_DOM_ids": "all present"
+          }
+        ],
+        "protected": [
+          "bingo.html",
+          "bingo-sound.js",
+          "raffle-audio.js",
+          "audio/SOURCES.txt",
+          "monito-engine.js",
+          "monito.js",
+          "christmas-audio.js",
+          "circle-physics.js",
+          "firebase-config.js",
+          "database.rules.json",
+          "qr-local.js",
+          "LICENSE-qr.txt"
+        ],
+        "old_audio": [
+          "christmas-complete.wav",
+          "christmas-draw.wav",
+          "christmas-music.wav",
+          "christmas-reveal.wav",
+          "christmas-rise.wav",
+          "circle-contact.wav",
+          "circle-music.wav",
+          "circle-play.wav",
+          "circle-round.wav",
+          "circle-win.wav",
+          "fanfare-show.wav",
+          "fanfare-studio.wav",
+          "fanfare.wav",
+          "music-studio.wav",
+          "music.wav",
+          "race-studio.wav",
+          "race.wav",
+          "rattle.wav",
+          "spin-show.wav",
+          "spin-studio.wav",
+          "spin.wav",
+          "suspense-studio.wav",
+          "suspense.wav",
+          "winner-show.wav",
+          "winner-studio.wav",
+          "winner.wav"
+        ],
+        "passed": true,
+        "method": "Node syntax checks, HTML parsing and static local-reference/DOM-ID audit, byte-for-byte protected-file comparison. No browser layout claim."
+      }
+    }
+  ],
+  "final_duck_header_note": "After independent review, reserved extra room for both camera controls and START/FINISH labels:72px header for normal arenas,64px for shortarenas; labels omitted below140pxarenaheight. The sixDucksize/render groups passed on final source."
+}

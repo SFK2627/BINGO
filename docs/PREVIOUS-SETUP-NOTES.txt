@@ -1,0 +1,192 @@
+ARCHIVE: setup notes supplied with V7. For current raffle behavior, read README-SETUP.txt.
+
+BINGO LIVE — Free Multiplayer Bingo Web App
+===========================================
+
+WHAT IS INCLUDED
+- index.html            : Full responsive app: Host and Player, no npm.
+- qr-local.js           : Included offline QR generator (no CDN needed).
+- LICENSE-qr.txt        : Open-source QR generator license notices.
+- firebase-config.js    : Fill in this file once to enable Firebase Live.
+- database.rules.json   : Firebase Realtime Database Security Rules.
+- README-SETUP.txt      : These instructions.
+
+FIRST: TRY THE FREE DEMO
+1. Unzip this folder.
+2. Double-click index.html on your computer.
+3. Choose "Local demo", then click "Create Bingo Room".
+4. Click "+ 12 demo guests" to simulate cards and players.
+5. Press "Start Game" > "Draw Next" and try stage changes.
+6. Reset Draws and verify all guest cards remain assigned.
+
+NOTE: Multi-tab demonstration uses localStorage and may be browser-dependent
+with file:// pages. Single-tab host demo is the easiest test. QR scanning
+across phones DOES NOT work from a file:// path, because other phones cannot
+access files stored on your computer.
+
+TO ENABLE REAL MULTI-DEVICE PLAY (FIREBASE SPARK / FREE)
+1. Sign in to https://console.firebase.google.com/ and create a project.
+2. Add a Web app inside Project Settings. Copy the Web App SDK config.
+3. In Firebase Console > Build > Authentication > Sign-in method:
+   enable Anonymous authentication. This does not ask players for passwords.
+4. In Firebase Console > Build > Realtime Database:
+   create a database on the Spark plan; copy its exact databaseURL.
+5. Open firebase-config.js in Notepad. Fill in apiKey, authDomain,
+   databaseURL, projectId, and appId. Keep the JS syntax exactly as shown.
+6. In Realtime Database > Rules: paste database.rules.json and Publish.
+   Never publish open public-read/public-write rules.
+7. Publish the whole extracted folder (index.html and firebase-config.js)
+   on HTTPS static hosting, e.g. Cloudflare Pages direct-upload.
+8. Open the HTTPS app. Select "Firebase Live" > "Create Bingo Room".
+9. Share the host QR code / join link with guests. They enter a name.
+10. Players receive host-assigned random cards (locked after assignment).
+
+IMPORTANT HOST/PLAYER SETUP
+- Use ONE host browser tab for a room. Keep it online to assign cards and
+  validate/announce winners. If host disconnects, players can still view
+  their last public state but new draws/winners pause until host reconnects.
+- Players use Firebase Auth + REST polling every 2.8 sec, so 100 guests
+  do not each hold a persistent Realtime Database WebSocket connection.
+- This design targets 100 free guests plus one host but has not been
+  load-tested at 100 real devices. Free monthly bandwidth still applies.
+- The app needs internet for Firebase and its CDN browser SDKs.
+- A free Firebase project is subject to Spark limits: 100 simultaneous
+  persistent RTDB connections, 1 GB storage and 10 GB/month downloads.
+- Firebase web apiKey is public client configuration, NOT an admin secret.
+- NEVER put Firebase Admin service-account keys in this folder.
+- No npm, no Node.js, no build script needed to run or deploy it.
+
+GAME BEHAVIOR
+- 75-ball classic 5x5 Bingo: B=1-15, I=16-30, N=31-45,
+  G=46-60, O=61-75. Center square is FREE.
+- Original cards remain unchanged after: Continue, Change Stage, End
+  Event, Reopen, Reset Draws, or page refresh (same anonymous identity).
+- Reset Draws clears called balls, progress MARKS and prize awards only.
+  It also returns to the first prize stage. Cards stay unchanged.
+- Continuous stage changes DO NOT clear called numbers or current marks.
+- All existing drawn numbers count toward the next stage's pattern.
+- Winner eligibility is per stage: Everyone / Never won before /
+  Previous winners only. Host can configure confirmation & winner limit.
+- Winner limits are "first 1 + ties", "first 3 + ties", or unlimited;
+  those validated at the same draw are awarded together.
+- Marking modes: AUTO marks called numbers and announces qualified
+  winners; HYBRID lets guests tap while host automatically verifies;
+  MANUAL requires tapped called numbers and a BINGO submission.
+- Host-assigned random cards are unique within one room.
+- New player joins close when the host starts; existing players can
+  reconnect with the same browser's anonymous Firebase identity.
+
+IMPORTANT SECURITY / HONEST LIMITS
+- Host-only room changes and card assignment are enforced by Firebase
+  Realtime Database Rules. Players can write only their own signup and
+  own manual Bingo claims. Cards, draws, prize stages, winners are
+  assigned or changed by the host.
+- Since this is a frontend-only project, a determined attacker could
+  still abuse anonymous signups or replay public requests. Do not use
+  for cash gambling, high-value prizes, or security-critical contests.
+- Room names are public to authenticated anonymous users with the room
+  code. Avoid entering private personal information.
+- Realtime Database REST polling is near-live (up to ~3 seconds delay),
+  not instant simultaneous socket delivery to each phone.
+- Automatic wins depend on the host browser being connected.
+- All round data is stored until you manually remove it from Firebase.
+  Firebase's free storage quota therefore needs occasional cleanup.
+
+LICENSE
+- BINGO LIVE application is provided as a standalone demo prototype.
+- QR generation is bundled locally in qr-local.js, adapted from an
+  open-source QR implementation. MIT / Apache 2.0 notices are preserved
+  in qr-local.js and LICENSE-qr.txt.
+
+EVENT LIVE UPDATE
+Open index.html for the new game selector. bingo.html is the original Bingo application, unchanged. Old query-string invitations are redirected to bingo.html. Raffle runs locally in the host browser without Firebase. Type or paste entries and prizes directly; repeat a prize line for multiple units. Start/reset applies setup changes. Winner target is total winners, winners per draw is the batch size. Dual mode ends when all prizes are awarded. Race/elimination animations display up to 24 representative entries, while the random draw includes the entire eligible pool. Export results before resetting. Browser storage is local to the current device/origin.
+
+EVENT LIVE V4 - Raffle Studio
+Open index.html to choose Raffle or Play Bingo. Bingo source and Firebase files are unchanged.
+In Setup, enter an event title and purpose, choose numbers or paste names directly, and specify winners per round and overall winner target. Dual raffle uses the prize list as the target; repeat a prize line for multiple copies. Draw winner reveals exactly one winner; Auto round finishes the current round. Start next round when all slots are filled. Winners stay visible until the next round. Larger rounds are paginated six slots per page. Click a winner for the full name and prize. Undo restores the last winner and prize. History supports CSV export. Session and theme save locally, not in Firebase.
+Original synthesized local WAV cues, music/effects controls, and device voice. Browser audio may require a user click. Duck race and elimination display up to eight representative entries; the entire pool is eligible. Wheel labels are suppressed above 160 entries for readability. Main screen has no scrolling; setup/history dialogs may scroll for long content.
+
+EVENT LIVE V5 - RAFFLE STUDIO
+=============================
+Open index.html to choose Raffle Studio or Play Bingo. Keep all CSS, JS and
+sound files together when publishing. Bingo still uses bingo.html and the
+existing Firebase configuration. Existing room/assistant query links are
+forwarded by index.html. Raffle Studio does not require Firebase.
+
+RAFFLE SETUP: Enter names directly or generate numbers. Choose a game card,
+round size, total winner target and duration, then Apply setup. Draw is manual
+(one winner per click). Auto round is optional. The current round stays visible
+until Start next round. Dual raffle stops when all prizes are awarded. List a
+prize multiple times to represent multiple units. Names are separate tickets;
+identical labels can appear more than once when entered more than once.
+
+SAVE AND LOAD:
+- Setup > Save entries (.txt): a UTF-8 text list, one entry per line. Load entries
+  accepts the same format and fills the names field; Apply setup starts the raffle.
+- Files > Save setup: JSON with title, participant/prize lists, draw rules and
+  audio/theme settings, but no past winners. Load file starts a new raffle.
+- Files > Save session: JSON containing the complete current session, including
+  winner history, remaining entries/prizes and round. Load file resumes it.
+- Files > Saved setups: name and save reusable configurations in this browser
+  (up to 30 presets, subject to browser storage capacity). A JSON file is useful
+  for transferring between browsers or computers. Current session also autosaves
+  locally. Browser storage may be cleared by private mode or browser settings.
+  Export CSV from History for a results spreadsheet. Data is not uploaded.
+
+GAMES: All modes use the same unbiased crypto-random participant selection.
+The 2D motion presents that selected outcome. Duck Race is a staged race to the
+finish; Line Elimination cuts hanging ropes; Circle Survival animates bouncing
+balls escaping a rotating gap. To retain performance for large draws, the race
+features up to 48 ducks, ropes up to 24 entries, ring up to 60 balls. The full
+eligible pool is used to select the winner even above those display limits.
+The interface indicates the featured count. For a more dramatic visual use
+12-30 seconds for these games. The original Bingo Ball rolling sound URL and
+oscillator reveal/winner cues are reused from bingo.html. The remote rolling
+track requires connectivity; the original synthesized fallback is used if it
+cannot play. Browser audio begins after host interaction. Other raffle sounds
+are bundled locally. No third-party game code or graphics are embedded.
+
+V5 reference concepts: https://motionshine.com/tools/duck-race (fair random draw
+then race), https://pickanamegames.com/tools/elimination-mode.html (last survivor),
+https://hypnosim.com/ (spinning-gap last-one-standing ring). The graphics and
+animation code in this project are independent implementations, not copies.
+
+
+EVENT LIVE V6 - DUAL DRAW SEQUENCES AND BINGO STAGE LIBRARY
+
+Open Raffle Setup > Raffle type > Dual raffle. Choose the dual draw sequence:
+- Spin both together (default; compatible with V5 sessions).
+- Participant first, then prize.
+- Prize first, then participant.
+In sequential mode each manual click spins exactly one wheel. The first result
+is locked and saved; the participant and prize are consumed and recorded only
+when both selections are complete. Auto round completes both steps. Cancel
+selection releases the pending choice. Undo a completed pair restores its
+prize and, unless repeat winners are allowed, its participant. Save Session
+includes pending choices; older V5 setup/session backups remain supported.
+
+Bingo: create a room (practice/demo is sufficient for preparing plans), then
+open Stages > Save / Load stages. Save a named local preset or Export JSON.
+Load a preset or Import JSON into a lobby before pressing Start. Loading
+replaces only the stage plan and returns to stage 1; it does not replace room
+participants/cards or prior game history. Stage files contain configuration,
+not player data or winners. Full plan loading is locked during play; existing
+future-stage editing is retained. Up to 30 local presets and 100 stages per
+plan are supported. Export JSON for portability and reliable backups.
+
+Bingo has one shared host toolbar. More opens rules, assistants, theme, audio,
+winner approval and game management. The same controls are available in
+fullscreen. The normal dashboard retains its original scrollable management
+sections, and fullscreen is fitted to the viewport. Host presentation and
+stage-plan tools have changed; guest cards, draw rules, original audio, and
+Firebase configuration/security rules have not been redesigned. V6 does not
+require changes to Firebase rules specifically for stage-plan import/export.
+The existing Firebase rules still need separate live deployment validation.
+
+EVENT LIVE V7 - RAFFLE EDITING AND AUDIO UPDATE
+- New raffle in the top bar starts from zero: clears the current event, entrants, prizes, targets, pending selections and results after confirmation. Saved presets, exported files, theme and audio preferences are not erased. A fresh browser starts unconfigured.
+- Click Eligible or Awarded in the header to jump straight to the participant editor or Draw rules. Setup is grouped into Event & entries, Draw rules and Audio. Save changes preserves existing winner records.
+- During a raffle, add or remove unawarded participants/prizes and edit batch/target; already awarded entries/prizes must stay in the list and the overall target cannot fall below awarded winners. Finish/cancel a pending dual selection before structural edits. Switching standard/dual or repeat-winner policy after awarding requires a new raffle. In Dual Raffle the overall target is the number of prizes.
+- Round limits are stored with session backups, allowing different winner counts in successive rounds. The existing JSON version and preset keys are retained.
+- In Audio choose Game show (offline mechanical spin), Original Bingo (existing rolling track/fallback), or Online prize wheel (CC0 stream; local fallback). Preview buttons are available. New local WAVs are included in audio/. See audio/SOURCES.txt for provenance. Do not omit the audio directory when deploying.
+- V6 Bingo and landing page are unchanged. Keep all files in the same directory and open index.html.

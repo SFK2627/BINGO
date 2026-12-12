@@ -1,0 +1,14 @@
+/* V14: fixed-size ducks with an optional view across the full field. */
+.arena-wrap[data-game=duck] { container-type:size;container-name:raffle-arena; }
+.duck-camera-tools {position:absolute;z-index:3;top:26px;left:10px;right:10px;display:flex;align-items:center;gap:4px;pointer-events:none}
+.duck-camera-tools button {pointer-events:auto;padding:4px 8px;font-size:10px;line-height:1.2;min-height:26px;color:#e3f4ee;background:#0a293ee8;border:1px solid #79b2b58a;border-radius:6px;box-shadow:0 2px 7px #001c2f30}
+.duck-camera-tools button[aria-pressed=true] {color:#ffdf91;border-color:#efd08c;background:#123e4e}
+.duck-camera-tools button:disabled {opacity:.4}
+.duck-camera-tools button:focus-visible {outline:2px solid #ffdf91;outline-offset:2px}
+.duck-camera-tools .camera-arrow {width:28px;padding:3px;font-size:15px}
+.is-revealing .duck-camera-tools {visibility:hidden}
+@media(max-width:520px){.duck-camera-tools{left:5px;right:5px;gap:3px}.duck-camera-tools button{padding:3px 5px;font-size:9px;min-height:25px}.duck-camera-tools .camera-arrow{width:25px;font-size:13px}}
+@media(max-height:300px){.duck-camera-tools{top:20px}.duck-camera-tools button{min-height:20px;padding:2px 4px;font-size:8px}}
+@container raffle-arena (max-height:220px){.duck-camera-tools{top:20px}.duck-camera-tools button{min-height:22px;padding:2px 4px;font-size:9px}}
+@container raffle-arena (max-height:140px){.duck-camera-tools{top:13px}.duck-camera-tools button{min-height:20px;font-size:8px}}
+
