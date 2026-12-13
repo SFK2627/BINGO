@@ -1,0 +1,43 @@
+EVENT LIVE V40 - WIRELESS CLICKER UP/DOWN (PATCH ONLY)
+
+Install over your working V39 app folder:
+  1. Make a backup of your EVENT LIVE folder first.
+  2. Extract this ZIP into the same folder containing raffle.html, bingo.html and monito.html.
+  3. Replace the matching files shown below.
+  4. Reopen the app and hard refresh the browser with Ctrl+F5.
+
+Files to REPLACE (only these three):
+  - raffle.html
+  - bingo.html
+  - monito.js
+
+CLICKER CONTROLS
+  DOWN (ArrowDown / PageDown):
+    - Raffle: same as clicking DRAW / START.
+    - Bingo Live Host: draw next official bingo ball.
+    - Monito / Monita: automatically chooses Draw Giver, Draw Recipient,
+      or Next Pair depending on the current phase.
+  UP (ArrowUp / PageUp):
+    - Raffle: same as clicking the existing Undo button.
+    - Bingo Live Host: undo the last official called ball in the current prize stage.
+    - Monito / Monita: same as clicking the existing Undo button.
+
+SAFETY
+  - Works on the host pages; no new selection or pairing algorithm.
+  - Does not activate during an active draw or when setup/dialogs, editing,
+    or winner overlays are open.
+  - Stops held-key repeats and suppresses rapid duplicate clicker bursts.
+  - In Monito / Monita, Finish Gift Exchange is always clicked manually.
+  - Bingo Live official Undo updates the shared called-number list, number board,
+    last-ball display and manual marks. If a confirmed winner, pending candidate,
+    or pending claim depends on that last call, undo is blocked to protect results.
+  - Undo can only remove calls made after the current Bingo prize stage began.
+  - Key support is based on the physical clicker sending ArrowDown/PageDown and
+    ArrowUp/PageUp as keyboard events. Some devices send different keys.
+
+TESTING
+  - Passed Chromium simulated keypress tests for all three host pages.
+  - Includes guard checks for busy draw, setup dialog, final gift exchange,
+    Bingo award safety and editing controls.
+  - Physical clicker hardware and live Firebase multi-device behavior were
+    not tested here.

@@ -33,6 +33,10 @@
       <button type="button" class="xmas-timer-close" id="xmasTimerClose" aria-label="Close timer window" title="Hide timer (timer continues)">×</button>
     </div>
     <div class="xmas-timer-main">
+      <div class="xmas-timer-modes" role="group" aria-label="Timer mode">
+        <button type="button" id="xmasModeUp" class="xmas-timer-mode" aria-pressed="false" title="Count from zero upward"><span aria-hidden="true">↗</span> COUNT UP</button>
+        <button type="button" id="xmasModeDown" class="xmas-timer-mode is-selected" aria-pressed="true" title="Count down from a set time"><span aria-hidden="true">↘</span> COUNT DOWN</button>
+      </div>
       <div class="xmas-countdown-stage" id="xmasTimerDisplayArea">
         <p class="xmas-timer-subtitle" id="xmasTimerHelp">TIME REMAINING</p>
         <div class="xmas-ring" id="xmasTimerRing" style="--xmas-timer-progress:100%">
@@ -58,6 +62,7 @@
         <div class="xmas-timer-actions">
           <button type="button" id="xmasTimerStart" class="xmas-timer-start">▶ START</button>
           <button type="button" id="xmasTimerPause" class="xmas-timer-pause" disabled>Ⅱ PAUSE</button>
+          <button type="button" id="xmasTimerStop" class="xmas-timer-stop" hidden disabled>■ STOP</button>
           <button type="button" id="xmasTimerReset" class="xmas-timer-reset">↻ RESET</button>
         </div>
         <label class="xmas-timer-sound-label" for="xmasTimerSound"><input id="xmasTimerSound" type="checkbox" checked><span>Festive timer sounds</span></label>
@@ -76,16 +81,26 @@
   const $ = id => panel.querySelector('#' + id);
   const minutesInput = $('xmasTimerMinutes'), secondsInput = $('xmasTimerSeconds');
   const display = $('xmasTime'), stateLabel = $('xmasTimerState'), ring = $('xmasTimerRing');
-  const startButton = $('xmasTimerStart'), pauseButton = $('xmasTimerPause'), resetButton = $('xmasTimerReset');
+  const startButton = $('xmasTimerStart'), pauseButton = $('xmasTimerPause'), stopButton = $('xmasTimerStop'), resetButton = $('xmasTimerReset');
+  const modeUpButton = $('xmasModeUp'), modeDownButton = $('xmasModeDown');
+  const subtitle = $('xmasTimerHelp'), fields = panel.querySelector('.xmas-timer-fields'), presets = panel.querySelector('.xmas-timer-presets');
   const message = $('xmasTimerMessage'), soundBox = $('xmasTimerSound');
   const headerDigits = document.getElementById('timerHeaderRemaining');
   const dragHandle = $('xmasTimerDragHandle');
 
-  let selectedSeconds = 300, remainingSeconds = 300, phase = 'ready', endAt = 0, interval = null;
+  let timerMode = 'down', selectedSeconds = 300, remainingSeconds = 300, phase = 'ready', endAt = 0, interval = null;
+  // The two timer modes retain independent elapsed/remaining time and status.
+  // A mode change automatically pauses the active mode; it never erases progress.
+  const modeStates = {
+    up:   { remainingSeconds: 0, phase: 'ready' },
+    down: { remainingSeconds: 300, selectedSeconds: 300, phase: 'ready' }
+  };
   let lastWholeSecond = -1, audioContext = null, hadPosition = false, drag = null;
   const limit = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const fmt = value => {
-    const whole = Math.max(0, Math.ceil(value - .000001));
+  const fmt = (value, direction = timerMode) => {
+    // Count-up displays elapsed whole seconds, countdown displays remaining
+    // whole seconds. Both stay at MM:SS regardless of mode, for consistency.
+    const whole = Math.max(0, direction === 'up' ? Math.floor(value + .000001) : Math.ceil(value - .000001));
     return String(Math.floor(whole / 60)).padStart(2, '0') + ':' + String(whole % 60).padStart(2, '0');
   };
   const open = () => !panel.hidden;
@@ -100,8 +115,9 @@
     launch.classList.toggle('has-countdown', active);
     launch.classList.toggle('timer-finished', phase === 'done');
     launch.setAttribute('aria-expanded', String(open()));
-    launch.setAttribute('aria-label', active ? `Timer: ${fmt(remainingSeconds)}. ${phase}.` : 'Timer');
-    launch.dataset.tip = active ? `Timer · ${fmt(remainingSeconds)}` : 'Timer';
+    const label = timerMode === 'up' ? 'Count Up' : 'Count Down';
+    launch.setAttribute('aria-label', active ? `${label} timer: ${fmt(remainingSeconds)}. ${phase}.` : 'Timer');
+    launch.dataset.tip = active ? `${label} · ${fmt(remainingSeconds)}` : 'Timer';
     if (headerDigits) { headerDigits.textContent = fmt(remainingSeconds); headerDigits.hidden = !active; }
   };
 
@@ -132,79 +148,152 @@
     [523.25,659.25,783.99].forEach((hz,i)=>playTone(hz,.65,.5+i*.09,.055,'triangle'));
   }
 
+  function wholeSecond() {
+    return timerMode === 'up'
+      ? Math.max(0, Math.floor(remainingSeconds + .000001))
+      : Math.max(0, Math.ceil(remainingSeconds - .000001));
+  }
+  function syncElapsed() {
+    if (phase !== 'running') return;
+    remainingSeconds = timerMode === 'up'
+      ? Math.max(0, (Date.now() - endAt) / 1000)
+      : Math.max(0, (endAt - Date.now()) / 1000);
+  }
   function paint() {
-    const whole = Math.max(0, Math.ceil(remainingSeconds - .000001));
+    const whole = wholeSecond();
+    panel.dataset.timerMode = timerMode;
+    subtitle.textContent = timerMode === 'up' ? 'ELAPSED TIME' : 'TIME REMAINING';
+    display.setAttribute('aria-label', timerMode === 'up' ? 'Elapsed time' : 'Time remaining');
     display.textContent = fmt(remainingSeconds);
-    // Keep the digit font size constant for the entire configured timer.
-    display.classList.toggle('is-long', selectedSeconds >= 100 * 60);
-    stateLabel.textContent = phase === 'done' ? "TIME'S UP!" : phase === 'running' ? 'COUNTING DOWN' : phase === 'paused' ? 'PAUSED' : 'READY TO START';
-    ring.style.setProperty('--xmas-timer-progress', (100 * limit(remainingSeconds / Math.max(1, selectedSeconds), 0, 1)).toFixed(2) + '%');
-    panel.classList.toggle('is-finished', phase === 'done');
+    // Keep the timer circle and number size stable while its digits change.
+    display.classList.toggle('is-long', (timerMode === 'down' ? selectedSeconds : remainingSeconds) >= 100 * 60);
+    stateLabel.textContent = timerMode === 'up'
+      ? (phase === 'running' ? 'COUNTING UP' : phase === 'paused' ? 'PAUSED' : phase === 'stopped' ? 'STOPPED' : 'READY TO START')
+      : (phase === 'done' ? "TIME'S UP!" : phase === 'running' ? 'COUNTING DOWN' : phase === 'paused' ? 'PAUSED' : 'READY TO START');
+    // Up: the golden ring fills every minute, then begins a new lap. Down:
+    // the golden ring depletes against the configured duration.
+    const ringFraction = timerMode === 'up'
+      ? ((remainingSeconds % 60) / 60)
+      : (remainingSeconds / Math.max(1, selectedSeconds));
+    ring.style.setProperty('--xmas-timer-progress', (100 * limit(ringFraction, 0, 1)).toFixed(2) + '%');
+    panel.classList.toggle('is-finished', timerMode === 'down' && phase === 'done');
     panel.classList.toggle('is-running', phase === 'running');
-    panel.classList.toggle('is-urgent', phase === 'running' && whole > 0 && whole <= 10);
-    startButton.textContent = phase === 'paused' ? '▶ RESUME' : phase === 'done' ? '▶ START AGAIN' : '▶ START';
+    panel.classList.toggle('is-urgent', timerMode === 'down' && phase === 'running' && whole > 0 && whole <= 10);
+    startButton.textContent = phase === 'paused' ? '▶ RESUME' : (phase === 'stopped' || phase === 'done') ? '▶ START AGAIN' : '▶ START';
     startButton.disabled = phase === 'running';
     pauseButton.disabled = phase !== 'running';
-    for (const field of [minutesInput, secondsInput]) field.disabled = phase === 'running';
-    panel.querySelectorAll('[data-xmas-preset]').forEach(btn => btn.disabled = phase === 'running');
+    stopButton.hidden = timerMode !== 'up';
+    stopButton.disabled = timerMode !== 'up' || !['running','paused'].includes(phase);
+    fields.hidden = timerMode === 'up';
+    presets.hidden = timerMode === 'up';
+    modeUpButton.classList.toggle('is-selected', timerMode === 'up');
+    modeDownButton.classList.toggle('is-selected', timerMode === 'down');
+    modeUpButton.setAttribute('aria-pressed', String(timerMode === 'up'));
+    modeDownButton.setAttribute('aria-pressed', String(timerMode === 'down'));
+    for (const field of [minutesInput, secondsInput]) field.disabled = timerMode === 'up' || phase === 'running';
+    panel.querySelectorAll('[data-xmas-preset]').forEach(btn => btn.disabled = timerMode === 'up' || phase === 'running');
     if (whole !== lastWholeSecond) { lastWholeSecond = whole; updateHeader(); }
   }
   function stopInterval() { if (interval !== null) { clearInterval(interval); interval = null; } }
   function tick() {
     if (phase !== 'running') return;
-    const previous = Math.ceil(remainingSeconds - .000001);
-    remainingSeconds = Math.max(0, (endAt - Date.now()) / 1000);
-    const nowWhole = Math.ceil(remainingSeconds - .000001);
-    if (nowWhole > 0 && nowWhole !== previous) tickSound(nowWhole <= 10);
-    if (remainingSeconds <= 0) {
+    const previous = wholeSecond();
+    syncElapsed();
+    const nowWhole = wholeSecond();
+    if (nowWhole > 0 && nowWhole !== previous) tickSound(timerMode === 'down' && nowWhole <= 10);
+    if (timerMode === 'down' && remainingSeconds <= 0) {
       remainingSeconds = 0; phase = 'done'; stopInterval();finishSound();
       message.textContent = "Time's up!";
     }
     paint();
   }
+  function unlockAudio() {
+    if (!soundBox.checked) return;
+    try {
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC && !audioContext) audioContext=new AC();
+      audioContext?.resume?.().catch?.(()=>{});
+    } catch {}
+  }
   function start() {
     if (phase === 'running') return;
-    if (soundBox.checked) {
-      // Resume Web Audio inside the user gesture (autoplay-safe).
-      try {
-        const AC=window.AudioContext||window.webkitAudioContext;
-        if(AC && !audioContext) audioContext=new AC();
-        audioContext?.resume?.().catch?.(()=>{});
-      } catch {}
-    }
-    if (phase === 'paused') {
-      if (remainingSeconds <= 0) return;
+    unlockAudio();
+    if (timerMode === 'down') {
+      if (phase !== 'paused') {
+        selectedSeconds = getSeconds();
+        if (selectedSeconds < 1) { message.textContent = 'Please set at least one second.'; minutesInput.focus(); return; }
+        remainingSeconds = selectedSeconds;
+      }
+      endAt = Date.now() + remainingSeconds * 1000;
     } else {
-      selectedSeconds = getSeconds();
-      if (selectedSeconds < 1) { message.textContent = 'Please set at least one second.'; minutesInput.focus(); return; }
-      remainingSeconds = selectedSeconds;
+      // Start again after STOP resets to zero; PAUSE/RESUME retains elapsed time.
+      if (phase !== 'paused') remainingSeconds = 0;
+      endAt = Date.now() - remainingSeconds * 1000;
     }
-    endAt = Date.now() + remainingSeconds * 1000;
-    phase = 'running'; message.textContent = 'Timer is running.';
+    phase = 'running'; message.textContent = timerMode === 'up' ? 'Stopwatch is running.' : 'Timer is running.';
     stopInterval(); interval = setInterval(tick, 85); paint();
   }
   function pause() {
     if (phase !== 'running') return;
-    remainingSeconds = Math.max(0, (endAt - Date.now()) / 1000);
+    syncElapsed();
     stopInterval();phase = 'paused';message.textContent = 'Paused — resume when you’re ready.';paint();
+  }
+  function stop() {
+    if (timerMode !== 'up' || !['running','paused'].includes(phase)) return;
+    syncElapsed();stopInterval();phase = 'stopped';
+    message.textContent = `Final elapsed time: ${fmt(remainingSeconds)}.`;paint();
   }
   function reset() {
     stopInterval();
-    selectedSeconds = getSeconds() || selectedSeconds;
-    if (!Number.isFinite(selectedSeconds) || selectedSeconds < 1) selectedSeconds = 300;
-    remainingSeconds = selectedSeconds;phase = 'ready';lastWholeSecond = -1;
-    message.textContent = 'Ready for a new timer.';paint();
+    if (timerMode === 'up') {
+      remainingSeconds = 0;
+      message.textContent = 'Ready to count up from 00:00.';
+    } else {
+      selectedSeconds = getSeconds() || selectedSeconds;
+      if (!Number.isFinite(selectedSeconds) || selectedSeconds < 1) selectedSeconds = 300;
+      remainingSeconds = selectedSeconds;
+      message.textContent = 'Ready for a new timer.';
+    }
+    phase = 'ready';lastWholeSecond = -1;paint();
   }
   function newPreset(seconds) {
+    if (timerMode !== 'down') return;
     minutesInput.value = String(Math.floor(seconds / 60));secondsInput.value = String(seconds % 60).padStart(2, '0');
     stopInterval();phase = 'ready';selectedSeconds = remainingSeconds = seconds;lastWholeSecond = -1;
     message.textContent = `Ready for ${fmt(seconds)}.`;paint();
   }
   function editTime() {
-    if (phase === 'running') return;
+    if (timerMode !== 'down' || phase === 'running') return;
     if (phase === 'paused' || phase === 'done') phase = 'ready';
     selectedSeconds = getSeconds();remainingSeconds = selectedSeconds;lastWholeSecond = -1;
-    message.textContent = selectedSeconds ? "Press Start when you're ready." : 'Please set at least one second.';
+    message.textContent = selectedSeconds ? 'Press Start when you’re ready.' : 'Please set at least one second.';
+    paint();
+  }
+  function setMode(nextMode) {
+    if (!['up','down'].includes(nextMode) || nextMode === timerMode) return;
+    // Preserve elapsed/remaining time when moving between modes. A running
+    // timer is automatically paused, never reset, before changing modes.
+    if (phase === 'running') { syncElapsed();stopInterval();phase='paused'; }
+    if (timerMode === 'down') {
+      if (phase === 'ready') {
+        selectedSeconds = getSeconds();
+        remainingSeconds = selectedSeconds;
+      }
+      modeStates.down = { phase, remainingSeconds, selectedSeconds };
+    } else {
+      modeStates.up = { phase, remainingSeconds };
+    }
+    timerMode = nextMode;
+    const snapshot=modeStates[nextMode];
+    phase=snapshot.phase;
+    remainingSeconds=snapshot.remainingSeconds;
+    if (nextMode === 'down') selectedSeconds=snapshot.selectedSeconds;
+    lastWholeSecond=-1;
+    if (nextMode === 'up') {
+      message.textContent = phase === 'paused' ? 'Count Up paused — press Resume.' : phase === 'stopped' ? `Final elapsed time: ${fmt(remainingSeconds)}.` : 'Start from 00:00. Press Stop to finish.';
+    } else {
+      message.textContent = phase === 'paused' ? 'Count Down paused — press Resume.' : phase === 'done' ? "Time's up!" : 'Set your time and start the timer.';
+    }
     paint();
   }
   function placeDefault() {
@@ -263,7 +352,10 @@
   $('xmasTimerClose').addEventListener('click', hide);
   startButton.addEventListener('click', start);
   pauseButton.addEventListener('click', pause);
+  stopButton.addEventListener('click', stop);
   resetButton.addEventListener('click', reset);
+  modeUpButton.addEventListener('click', () => setMode('up'));
+  modeDownButton.addEventListener('click', () => setMode('down'));
   [minutesInput, secondsInput].forEach(field => { field.addEventListener('change', editTime);field.addEventListener('input', () => { if (phase !== 'running') { phase = 'ready'; }}); });
   panel.querySelectorAll('[data-xmas-preset]').forEach(button => button.addEventListener('click', () => newPreset(Number(button.dataset.xmasPreset))));
   document.addEventListener('keydown', event => {if (event.key === 'Escape' && open()) hide();});
@@ -297,7 +389,7 @@
 
   // Lightweight diagnostic surface for regression tests (read-only).
   window.ChristmasTimer = {
-    getStatus: () => ({phase,remainingSeconds,selectedSeconds,visible:open(),blurVisible:!backdrop.hidden,sound:soundBox.checked}),
+    getStatus: () => ({mode:timerMode,phase,remainingSeconds,selectedSeconds,visible:open(),blurVisible:!backdrop.hidden,sound:soundBox.checked}),
     open: show,
     close: hide
   };

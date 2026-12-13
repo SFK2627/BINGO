@@ -421,6 +421,53 @@
   // Back/forward cache restores the committed selection, never a stuck gift
   // shake. Playback still waits for the host's next explicit click.
   window.addEventListener('pageshow', render);
+  // V41: One-clicker-step flow, including finishing and replaying the finale.
+  // DOWN follows whichever *existing* action the host can currently click:
+  // giver -> recipient -> next pair -> finish exchange -> finish finale -> replay.
+  // UP keeps the V40 undo behavior before exchange completion.
+  const lastClickerPress = {down:-Infinity,up:-Infinity};
+  let lastSceneTransition = -Infinity;
+  document.addEventListener('keydown', event => {
+    const down = ['ArrowDown','PageDown'].includes(event.code) || ['ArrowDown','PageDown'].includes(event.key);
+    const up = ['ArrowUp','PageUp'].includes(event.code) || ['ArrowUp','PageUp'].includes(event.key);
+    if ((!down&&!up) || event.repeat || event.defaultPrevented || event.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || busy) return;
+    const target=event.target, active=document.activeElement;
+    if (target?.isContentEditable || active?.isContentEditable ||
+        target?.closest?.('input,select,textarea,[contenteditable="true"],[role="textbox"]') ||
+        active?.closest?.('input,select,textarea,[contenteditable="true"],[role="textbox"]')) return;
+    // The Christmas finale is the one dialog the clicker is allowed to control.
+    // Settings, file dialogs and confirmation prompts remain protected.
+    if (document.querySelector('dialog[open]:not(#giftFinale)') ||
+        (document.getElementById('snowPanel')?.hidden===false)) return;
+    let button;
+    if ($('giftFinale')?.open) {
+      // DOWN selects the actual Finish button, even during the highlights.
+      // The pairing data is already committed and is never re-drawn.
+      if (down) button=$('finaleDone');
+    } else {
+      if (!state) return;
+      if (state.phase==='complete') {
+        // On the completed gift-exchange page DOWN replays the Christmas finale.
+        if (down) button=$('replayGiftFinale');
+      } else if (up) button=$('undoPair');
+      else if (state.phase==='giver') button=$('drawGiver');
+      else if (state.phase==='receiver') button=$('drawReceiver');
+      else if (state.phase==='review') button=$('nextPair');
+    }
+    if (!button || button.disabled || button.hidden) return;
+    event.preventDefault(); // Prevent PageDown scrolling the projected display.
+    const direction=up?'up':'down', now=performance.now();
+    // Give high-impact scene transitions extra protection from clicker bounce.
+    const isSceneTransition=['nextPair','finaleDone','replayGiftFinale'].includes(button.id) &&
+      (button.id!=='nextPair' || !!summaryFor(state)?.isFinalReview);
+    if (now-lastClickerPress[direction]<650 ||
+        (isSceneTransition && now-lastSceneTransition<1100)) return;
+    lastClickerPress[direction]=now;
+    if (isSceneTransition) lastSceneTransition=now;
+    button.click(); // Reuse UI handlers and existing state/animation safeguards.
+  });
+
   document.addEventListener('keydown', event => {
     if (event.code !== 'Space' || event.repeat || busy || document.querySelector('dialog[open]')) return;
     if (event.target?.closest?.('button,a,input,select,textarea,[contenteditable=true]')) return;

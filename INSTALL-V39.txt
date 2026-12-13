@@ -1,0 +1,32 @@
+EVENT LIVE V39 — CLICKER DOWN SUPPORT (PATCH ONLY)
+
+Updated files:
+- raffle.html
+- bingo.html
+
+Install:
+1. Back up your current EVENT LIVE app folder.
+2. Extract the ZIP into that existing folder (the one with index.html).
+3. Replace / overwrite ONLY raffle.html and bingo.html.
+4. Reopen the app, or hard-refresh with Ctrl+F5.
+
+New controls:
+- Raffle Studio: clicker DOWN (ArrowDown or PageDown) triggers the main Draw / Start Next Round button.
+- Bingo Live host: clicker DOWN draws the next official Bingo ball when the game is playing.
+- Spacebar and mouse/touch Draw buttons still work as before.
+- Supports normal and fullscreen/focus views when the page has keyboard focus.
+- No shortcut while entering text or with a dialog / settings / winner reveal open.
+- Held-key repeats and rapid duplicate key signals are ignored.
+
+If your particular clicker is not detected:
+- Make sure its USB receiver is connected and the browser page is selected.
+- Some presentation remotes send a key OTHER than ArrowDown/PageDown; the clicker's exact keyboard mapping would need to be identified.
+
+Scope:
+Only these two HTML files changed. No raffle, bingo, timer, audio, physics, or saved data engine files were modified.
+
+Testing:
+Chromium tests run on an inlined reconstruction of the app because local file/server navigation was blocked in the test environment.
+Raffle: one PageDown triggered one Draw, extra DOWN during animation did nothing, Save/Load dialog suppressed shortcut.
+Bingo: DOWN did nothing in lobby; PageDown started exactly one official host draw; extra DOWN during drawing did nothing.
+The physical green clicker device was not available for hardware testing.
